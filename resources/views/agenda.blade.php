@@ -176,7 +176,7 @@
                 <strong>Servicio:</strong> {{ $cita->nombre_servicio }}
               </p>
               <small style="color: #6b7280;">
-                Veterinario: {{ $cita->vet_titulo ?? 'Dr(a).' }} {{ $cita->vet_nombre }} {{ $cita->vet_apellidos }}
+                Veterinario: Dr(a). {{ $cita->vet_nombre }} {{ $cita->vet_apellidos }}
               </small>
             </div>
           @empty

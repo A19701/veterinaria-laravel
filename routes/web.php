@@ -93,10 +93,9 @@ Route::get('/dashboard', function () {
         ->orderBy('fecha_hora', 'asc')
         ->first();
 
-    // solo los doctores (los empleados no salen aqui)
+    // doctores (todos los registrados en la tabla veterinario)
     $doctores = DB::table('veterinario')
-        ->where('rol', 'doctor')
-        ->orderBy('hora_entrada', 'asc')
+        ->orderBy('nombre', 'asc')
         ->get();
 
     foreach ($doctores as $doctor) {
@@ -220,7 +219,6 @@ Route::get('/agenda', function (Request $request) {
             'mascota_paciente.nombre as mascota_nombre',
             'mascota_paciente.especie',
             'servicio.nombre_servicio',
-            'veterinario.titulo as vet_titulo',
             'veterinario.nombre as vet_nombre',
             'veterinario.apellidos as vet_apellidos'
         )
@@ -250,9 +248,9 @@ Route::get('/agenda', function (Request $request) {
         ->where('estado', 'programada')
         ->count();
 
-    // horario de la clinica (el doctor que entra mas temprano y el que sale mas tarde)
-    $jornadaInicio = DB::table('veterinario')->where('rol', 'doctor')->min('hora_entrada');
-    $jornadaFin = DB::table('veterinario')->where('rol', 'doctor')->max('hora_salida');
+    // horario de la clinica
+    $jornadaInicio = '08:00:00';
+    $jornadaFin = '16:00:00';
 
     // proximo horario disponible: se revisa cada media hora dentro de la jornada
     $proximoHorario = null;

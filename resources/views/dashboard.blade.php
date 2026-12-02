@@ -166,16 +166,8 @@
                 <div class="doctor-datos">
                   <span class="doctor-iniciales">{{ mb_substr($doctor->nombre, 0, 1) }}{{ mb_substr($doctor->apellidos, 0, 1) }}</span>
                   <div class="doctor-nombre">
-                    <strong>{{ $doctor->titulo }} {{ $doctor->nombre }} {{ $doctor->apellidos }}</strong>
+                    <strong>{{ $doctor->nombre }} {{ $doctor->apellidos }}</strong>
                     <span>{{ $doctor->especialidad }}</span>
-                  </div>
-                  <div class="doctor-turno">
-                    @if ($doctor->hora_entrada && $ahora->format('H:i:s') >= $doctor->hora_entrada && $ahora->format('H:i:s') < $doctor->hora_salida)
-                      <span class="en-turno">● En turno</span>
-                    @else
-                      <span class="fuera-turno">● Fuera de turno</span>
-                    @endif
-                    <small>{{ substr($doctor->hora_entrada, 0, 5) }} – {{ substr($doctor->hora_salida, 0, 5) }}</small>
                   </div>
                 </div>
 

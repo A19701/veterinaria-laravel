@@ -4,21 +4,26 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class DoctoresSeeder extends Seeder
 {
+    /**
+     * Agrega los doctores de ejemplo a la tabla veterinario.
+     * Si ya existen (mismo nombre y apellidos) solo los actualiza, no los duplica.
+     */
     public function run(): void
     {
         $doctores = [
-            ['titulo' => 'Dra.', 'nombre' => 'Ana',   'apellidos' => 'Martínez', 'especialidad' => 'Medicina general',     'hora_entrada' => '08:00:00', 'hora_salida' => '12:00:00'],
-            ['titulo' => 'Dr.',  'nombre' => 'Diego', 'apellidos' => 'Ramírez',  'especialidad' => 'Cirugía veterinaria',  'hora_entrada' => '08:00:00', 'hora_salida' => '14:00:00'],
-            ['titulo' => 'Dra.', 'nombre' => 'Sofía', 'apellidos' => 'Castro',   'especialidad' => 'Medicina felina',      'hora_entrada' => '10:00:00', 'hora_salida' => '16:00:00'],
+            ['nombre' => 'Ana',   'apellidos' => 'Martínez', 'especialidad' => 'Medicina general',    'telefono' => '5510000001', 'email' => 'ana.martinez@healthypets.com'],
+            ['nombre' => 'Diego', 'apellidos' => 'Ramírez',  'especialidad' => 'Cirugía veterinaria', 'telefono' => '5510000002', 'email' => 'diego.ramirez@healthypets.com'],
+            ['nombre' => 'Sofía', 'apellidos' => 'Castro',   'especialidad' => 'Medicina felina',     'telefono' => '5510000003', 'email' => 'sofia.castro@healthypets.com'],
         ];
 
-        foreach ($doctores as $doc) {
+        foreach ($doctores as $doctor) {
             DB::table('veterinario')->updateOrInsert(
-                ['nombre' => $doc['nombre'], 'apellidos' => $doc['apellidos'], 'rol' => 'doctor'],
-                $doc + ['rol' => 'doctor']
+                ['nombre' => $doctor['nombre'], 'apellidos' => $doctor['apellidos']],
+                $doctor + ['password' => Hash::make('doctor123')]
             );
         }
     }
