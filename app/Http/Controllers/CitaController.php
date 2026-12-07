@@ -3,26 +3,40 @@
 namespace App\Http\Controllers;
 
 use App\Models\Cita;
+use App\Models\Veterinario;
+use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 class CitaController extends Controller
 {
+    /**
+     * Motivos del formulario de agendar => nombre del servicio que se guarda.
+     */
+    private const MOTIVOS = [
+        'urgencia' => 'Urgencia',
+        'general' => 'Consulta general',
+        'vacunacion' => 'Vacunación',
+    ];
+
     // GET /api/citas (soporta filtros por query params: ?estado=...&veterinario_asignado=...)
     public function index(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'estado'               => 'sometimes|string|max:50',
+            'estado' => 'sometimes|string|max:50',
             'veterinario_asignado' => 'sometimes|integer',
-            'paciente'             => 'sometimes|integer',
+            'paciente' => 'sometimes|integer',
         ]);
 
         // Retorno temprano con 400 si el filtro tiene formato inválido
         if ($validator->fails()) {
             return response()->json([
                 'error' => 'Parámetros de filtro inválidos',
-                'detalles' => $validator->errors()
+                'detalles' => $validator->errors(),
             ], 400);
         }
 
@@ -42,7 +56,7 @@ class CitaController extends Controller
 
         return response()->json($query->get(), 200);
     }
-     
+
     public function create()
     {
         $mascotas = DB::table('mascota_paciente')->get();
@@ -50,6 +64,49 @@ class CitaController extends Controller
         $veterinarios = DB::table('veterinario')->get();
 
         return view('index', compact('mascotas', 'servicios', 'veterinarios'));
+    }
+
+    /**
+     * GET /citas/disponibilidad?fecha=2026-12-07
+     * Regresa los doctores con sus horas de ese día para el formulario de agendar.
+     */
+    public function disponibilidad(Request $request): JsonResponse
+    {
+        $request->validate([
+            'fecha' => ['required', 'date_format:Y-m-d'],
+        ]);
+
+        $fecha = Carbon::parse($request->fecha)->startOfDay();
+
+        // solo doctores (los que tienen días de trabajo), no las cuentas de empleados
+        $veterinarios = DB::table('veterinario')
+            ->whereNotNull('dias_trabajo')
+            ->where('dias_trabajo', '!=', '')
+            ->orderBy('nombre', 'asc')
+            ->get()
+            ->map(function ($veterinario) use ($fecha) {
+                $horas = Veterinario::horasDelDia($veterinario, $fecha);
+                $trabaja = Veterinario::trabajaEl($veterinario, $fecha);
+                $libres = collect($horas)->where('libre', true)->count();
+
+                return [
+                    'id' => $veterinario->id_veterinario,
+                    'nombre' => $veterinario->nombre.' '.$veterinario->apellidos,
+                    'especialidad' => $veterinario->especialidad,
+                    'trabaja' => $trabaja,
+                    'lleno' => $trabaja && $libres === 0,
+                    'libres' => $libres,
+                    'horario' => $trabaja
+                        ? substr($veterinario->hora_entrada, 0, 5).' – '.substr($veterinario->hora_salida, 0, 5)
+                        : null,
+                    'horas' => $horas,
+                ];
+            });
+
+        return response()->json([
+            'fecha' => $fecha->toDateString(),
+            'veterinarios' => $veterinarios,
+        ]);
     }
 
     public function mostrarCitas()
@@ -68,11 +125,139 @@ class CitaController extends Controller
                 'veterinario.nombre as vet_nombre',
                 'veterinario.apellidos as vet_apellidos'
             )
+            ->where('citas.estado', '!=', 'cancelada')
             ->orderBy('citas.fecha_hora', 'asc')
             ->get();
 
-        return view('citas', compact('citas'));
+        // tres columnas: en espera, en proceso y terminadas
+        $columnas = [
+            'programada' => $citas->filter(fn ($cita) => ! in_array($cita->estado, ['en_proceso', 'atendida'], true)),
+            'en_proceso' => $citas->where('estado', 'en_proceso'),
+            'atendida' => $citas->where('estado', 'atendida')->sortByDesc('fecha_hora'),
+        ];
+
+        return view('citas', compact('columnas'));
     }
+
+    /**
+     * PATCH /citas/{id}/estado
+     * Mueve la cita a "en espera", "en proceso" o "terminada".
+     */
+    public function cambiarEstado(Request $request, int $id): RedirectResponse
+    {
+        $data = $request->validate([
+            'estado' => ['required', Rule::in(['programada', 'en_proceso', 'atendida'])],
+        ]);
+
+        $actualizada = DB::table('citas')
+            ->where('id_cita', $id)
+            ->update(['estado' => $data['estado']]);
+
+        if (! $actualizada && ! DB::table('citas')->where('id_cita', $id)->exists()) {
+            return back()->withErrors(['estado' => 'La cita ya no existe.']);
+        }
+
+        return back()->with('success', 'La cita #'.$id.' ahora está "'.Cita::ESTADOS[$data['estado']].'".');
+    }
+
+    /**
+     * POST /citas (formulario de "Agendar cita")
+     * Registra la mascota, su dueño y la cita, solo si el doctor tiene libre esa hora.
+     */
+    public function agendar(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'dueno' => ['required', 'string', 'max:255'],
+            'motivo' => ['required', Rule::in(array_keys(self::MOTIVOS))],
+            'mascota' => ['required', 'string', 'max:255'],
+            'especie' => ['required', Rule::in(['perro', 'gato', 'otro'])],
+            'raza' => ['required', 'string', 'max:255'],
+            'fecha' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
+            'veterinario_asignado' => ['required', 'integer', 'exists:veterinario,id_veterinario'],
+            'hora' => ['required', 'date_format:H:i'],
+        ], [
+            'fecha.after_or_equal' => 'No se puede agendar en una fecha que ya pasó.',
+            'veterinario_asignado.required' => 'Elige un veterinario.',
+            'hora.required' => 'Elige una hora.',
+        ]);
+
+        $error = $this->revisarDisponibilidad($data['veterinario_asignado'], $data['fecha'], $data['hora']);
+        if ($error) {
+            return back()->withErrors($error)->withInput();
+        }
+
+        $cita = DB::transaction(function () use ($data) {
+            $idMascota = DB::table('mascota_paciente')->insertGetId([
+                'nombre' => $data['mascota'],
+                'especie' => ucfirst($data['especie']),
+                'raza' => $data['raza'],
+            ]);
+
+            $nombreDueno = explode(' ', trim($data['dueno']), 2);
+            DB::table('dueno_mascota')->insert([
+                'nombre' => $nombreDueno[0],
+                'apellidos' => $nombreDueno[1] ?? '',
+                'id_mascota' => $idMascota,
+            ]);
+
+            $servicio = DB::table('servicio')->where('nombre_servicio', self::MOTIVOS[$data['motivo']])->first();
+            $idServicio = $servicio
+                ? $servicio->id_servicio
+                : DB::table('servicio')->insertGetId([
+                    'nombre_servicio' => self::MOTIVOS[$data['motivo']],
+                    'duracion_estimada' => Cita::MINUTOS_POR_CITA,
+                ]);
+
+            $cita = Cita::create([
+                'fecha_hora' => $data['fecha'].' '.$data['hora'].':00',
+                'veterinario_asignado' => $data['veterinario_asignado'],
+                'paciente' => $idMascota,
+                'servicio' => $idServicio,
+                'estado' => 'programada',
+            ]);
+
+            DB::table('horario')->insert([
+                'id_veterinario' => $data['veterinario_asignado'],
+                'id_cita' => $cita->id_cita,
+            ]);
+
+            return $cita;
+        });
+
+        return redirect()
+            ->route('citaex')
+            ->with('cita_creada', 'Cita #'.$cita->id_cita.' registrada correctamente.');
+    }
+
+    /**
+     * Revisa que el doctor atienda ese día, a esa hora, y que nadie más la haya tomado.
+     *
+     * @return array<string, string>|null el error para mostrar en el formulario, o null si está libre
+     */
+    private function revisarDisponibilidad(int $idVeterinario, string $fecha, string $hora): ?array
+    {
+        $veterinario = DB::table('veterinario')->where('id_veterinario', $idVeterinario)->first();
+        $dia = Carbon::parse($fecha)->startOfDay();
+
+        if (! $veterinario || ! Veterinario::trabajaEl($veterinario, $dia)) {
+            return ['veterinario_asignado' => 'Ese veterinario no atiende ese día.'];
+        }
+
+        $espacio = collect(Veterinario::horasDelDia($veterinario, $dia))->firstWhere('hora', $hora);
+
+        if (! $espacio) {
+            return ['hora' => 'El veterinario no atiende a esa hora.'];
+        }
+
+        if (! $espacio['libre']) {
+            return ['hora' => $espacio['motivo'] === 'Ocupada'
+                ? 'Esa hora ya la tomó otra cita, elige otra.'
+                : 'Esa hora ya pasó, elige otra.'];
+        }
+
+        return null;
+    }
+
     // GET /api/citas/resumen
     public function resumen()
     {
@@ -83,7 +268,7 @@ class CitaController extends Controller
 
         return response()->json([
             'total_citas' => $total,
-            'citas_por_estado' => $porEstado
+            'citas_por_estado' => $porEstado,
         ], 200);
     }
 
@@ -91,76 +276,85 @@ class CitaController extends Controller
     public function show($id)
     {
         // Retorno temprano con 400 si el ID no es numérico
-        if (!is_numeric($id)) {
+        if (! is_numeric($id)) {
             return response()->json(['error' => 'El ID debe ser numérico'], 400);
         }
 
         $cita = Cita::with(['veterinario', 'mascota', 'servicioInfo'])->find($id);
 
-        if (!$cita) {
+        if (! $cita) {
             return response()->json(['error' => 'Cita no encontrada'], 404);
         }
 
         return response()->json($cita, 200);
     }
 
-   public function store(Request $request)
-{
-    $validator = Validator::make($request->all(), [
-        'fecha' => ['required', 'date'],
-        'hora' => ['required', 'string'],
-        'veterinario_asignado' => ['required', 'integer', 'exists:veterinario,id_veterinario'],
-        'paciente' => ['required', 'integer', 'exists:mascota_paciente,id_mascota'],
-        'servicio' => ['required', 'integer', 'exists:servicio,id_servicio'],
-        'estado' => ['nullable', 'string', 'max:50'],
-    ]);
+    public function store(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'fecha' => ['required', 'date'],
+            'hora' => ['required', 'string'],
+            'veterinario_asignado' => ['required', 'integer', 'exists:veterinario,id_veterinario'],
+            'paciente' => ['required', 'integer', 'exists:mascota_paciente,id_mascota'],
+            'servicio' => ['required', 'integer', 'exists:servicio,id_servicio'],
+            'estado' => ['nullable', 'string', 'max:50'],
+        ]);
 
-    if ($validator->fails()) {
-        return back()
-            ->withErrors($validator)
-            ->withInput();
+        if ($validator->fails()) {
+            return back()
+                ->withErrors($validator)
+                ->withInput();
+        }
+
+        $data = $validator->validated();
+        $horaFormateada = strlen($data['hora']) === 5 ? $data['hora'].':00' : $data['hora'];
+
+        // no se deja agendar si el doctor no atiende o ya tiene ocupada esa hora
+        $error = $this->revisarDisponibilidad($data['veterinario_asignado'], $data['fecha'], substr($horaFormateada, 0, 5));
+        if ($error) {
+            return back()
+                ->withErrors($error)
+                ->withInput();
+        }
+
+        $cita = Cita::create([
+            'fecha_hora' => $data['fecha'].' '.$horaFormateada,
+            'veterinario_asignado' => $data['veterinario_asignado'],
+            'paciente' => $data['paciente'],
+            'servicio' => $data['servicio'],
+            'estado' => $data['estado'] ?? 'programada',
+        ]);
+
+        return redirect()
+            ->route('citaex')
+            ->with('cita_creada', 'Cita #'.$cita->id_cita.' registrada correctamente.');
     }
 
-    $data = $validator->validated();
-    $horaFormateada = strlen($data['hora']) === 5 ? $data['hora'] . ':00' : $data['hora'];
-
-    $cita = Cita::create([
-        'fecha_hora' => $data['fecha'] . ' ' . $horaFormateada,
-        'veterinario_asignado' => $data['veterinario_asignado'],
-        'paciente' => $data['paciente'],
-        'servicio' => $data['servicio'],
-        'estado' => $data['estado'] ?? 'programada',
-    ]);
-
-    return redirect()
-        ->route('citaex')
-        ->with('cita_creada', 'Cita #' . $cita->id_cita . ' registrada correctamente.');
-}
     // PUT /api/citas/{id}
     public function update(Request $request, $id)
     {
-        if (!is_numeric($id)) {
+        if (! is_numeric($id)) {
             return response()->json(['error' => 'El ID debe ser numérico'], 400);
         }
 
         $cita = Cita::find($id);
 
-        if (!$cita) {
+        if (! $cita) {
             return response()->json(['error' => 'Cita no encontrada'], 404);
         }
 
         $validator = Validator::make($request->all(), [
-            'fecha_hora'           => 'sometimes|date',
+            'fecha_hora' => 'sometimes|date',
             'veterinario_asignado' => 'sometimes|exists:veterinario,id_veterinario',
-            'paciente'             => 'sometimes|exists:mascota_paciente,id_mascota',
-            'servicio'             => 'sometimes|exists:servicio,id_servicio',
-            'estado'               => 'sometimes|string|max:50',
+            'paciente' => 'sometimes|exists:mascota_paciente,id_mascota',
+            'servicio' => 'sometimes|exists:servicio,id_servicio',
+            'estado' => 'sometimes|string|max:50',
         ]);
 
         if ($validator->fails()) {
             return response()->json([
                 'error' => 'Datos de actualización inválidos',
-                'detalles' => $validator->errors()
+                'detalles' => $validator->errors(),
             ], 400);
         }
 
@@ -170,19 +364,30 @@ class CitaController extends Controller
     }
 
     // DELETE /api/citas/{id} -> Devuelve el elemento eliminado
-    public function destroy($id)
+    // DELETE /citas/{id} (botón "Cancelar" de Mis citas) -> regresa a la página con un mensaje
+    public function destroy(Request $request, $id)
     {
-        if (!is_numeric($id)) {
+        if (! is_numeric($id)) {
             return response()->json(['error' => 'El ID debe ser numérico'], 400);
         }
 
         $cita = Cita::find($id);
 
-        if (!$cita) {
+        if (! $cita) {
+            if (! $request->expectsJson()) {
+                return back()->withErrors(['estado' => 'La cita ya no existe.']);
+            }
+
             return response()->json(['error' => 'Cita no encontrada'], 404);
         }
 
+        // primero se quita del horario del doctor (tiene llave foránea a la cita)
+        DB::table('horario')->where('id_cita', $cita->id_cita)->delete();
         $cita->delete();
+
+        if (! $request->expectsJson()) {
+            return back()->with('success', 'La cita #'.$cita->id_cita.' fue cancelada.');
+        }
 
         return response()->json($cita, 200);
     }

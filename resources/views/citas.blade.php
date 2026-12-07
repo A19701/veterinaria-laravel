@@ -54,7 +54,7 @@
 
         <div class="form-container-wrapper" style="padding: 40px;">
         <h2>Mis Citas Registradas</h2>
-        <p>Aquí podrás visualizar el historial de las citas de tus mascotas.</p>
+        <p>Mueve cada cita según cómo vaya: en espera, en proceso o terminada.</p>
 
         @if(session('success'))
             <div style="background: #e6f4ea; color: #137333; padding: 12px; border-radius: 8px; margin-top: 12px;">
@@ -62,25 +62,61 @@
             </div>
         @endif
 
-        <!-- Contenedor del listado -->
-        <div id="lista-citas" style="background: white; padding: 20px; border-radius: 12px; margin-top: 20px;">
-            @forelse($citas as $cita)
-                <div class="cita-card" style="border-bottom: 1px solid #eee; padding: 12px 0;">
-                    <h3>Paciente: {{ $cita->mascota_nombre }} ({{ $cita->especie }})</h3>
-                    <p><strong>Servicio:</strong> {{ $cita->nombre_servicio }}</p>
-                    <p><strong>Veterinario:</strong> Dr(a). {{ $cita->vet_nombre }} {{ $cita->vet_apellidos }}</p>
-                    <p><strong>Fecha y Hora:</strong> {{ \Carbon\Carbon::parse($cita->fecha_hora)->format('d/m/Y h:i A') }}</p>
-                    <p><strong>Estado:</strong> {{ ucfirst($cita->estado) }}</p>
+        @if($errors->any())
+            <div style="background: #fdecea; color: #b3261e; padding: 12px; border-radius: 8px; margin-top: 12px;">
+                {{ $errors->first() }}
+            </div>
+        @endif
 
-                    <form action="{{ route('citas.destroy', $cita->id_cita) }}" method="POST" onsubmit="return confirm('¿Estás seguro de cancelar esta cita?');" style="margin-top: 8px;">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="btn-cancelar">Cancelar Cita</button>
-                    </form>
-                </div>
-            @empty
-                <p>No hay citas registradas todavía.</p>
-            @endforelse
+        @php
+            // icono y botones de cada columna
+            $configuracion = [
+                'programada' => ['icono' => 'fa-regular fa-clock', 'mover' => ['en_proceso' => 'Pasar a consulta']],
+                'en_proceso' => ['icono' => 'fa-solid fa-stethoscope', 'mover' => ['atendida' => 'Terminar', 'programada' => 'Regresar a espera']],
+                'atendida' => ['icono' => 'fa-regular fa-circle-check', 'mover' => ['en_proceso' => 'Reabrir']],
+            ];
+        @endphp
+
+        <!-- Tres columnas: en espera, en proceso y terminadas -->
+        <div id="lista-citas" class="tablero-citas">
+            @foreach($columnas as $estado => $citasColumna)
+                <section class="columna-citas columna-{{ $estado }}">
+                    <header class="columna-encabezado">
+                        <span><i class="{{ $configuracion[$estado]['icono'] }}"></i> {{ \App\Models\Cita::ESTADOS[$estado] }}</span>
+                        <span class="columna-total">{{ $citasColumna->count() }}</span>
+                    </header>
+
+                    @forelse($citasColumna as $cita)
+                        <div class="cita-card">
+                            <h3>{{ $cita->mascota_nombre }} <small>({{ $cita->especie }})</small></h3>
+                            <p><i class="fa-regular fa-calendar"></i> {{ \Carbon\Carbon::parse($cita->fecha_hora)->format('d/m/Y h:i A') }}</p>
+                            <p><i class="fa-solid fa-notes-medical"></i> {{ $cita->nombre_servicio }}</p>
+                            <p><i class="fa-solid fa-user-doctor"></i> {{ $cita->vet_nombre }} {{ $cita->vet_apellidos }}</p>
+
+                            <div class="cita-botones">
+                                @foreach($configuracion[$estado]['mover'] as $nuevoEstado => $texto)
+                                    <form action="{{ route('citas.estado', $cita->id_cita) }}" method="POST">
+                                        @csrf
+                                        @method('PATCH')
+                                        <input type="hidden" name="estado" value="{{ $nuevoEstado }}">
+                                        <button type="submit" class="btn-estado btn-{{ $nuevoEstado }}">{{ $texto }}</button>
+                                    </form>
+                                @endforeach
+
+                                @if($estado !== 'atendida')
+                                    <form action="{{ route('citas.destroy', $cita->id_cita) }}" method="POST" onsubmit="return confirm('¿Estás seguro de cancelar esta cita?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn-cancelar">Cancelar</button>
+                                    </form>
+                                @endif
+                            </div>
+                        </div>
+                    @empty
+                        <p class="columna-vacia">Sin citas aquí.</p>
+                    @endforelse
+                </section>
+            @endforeach
         </div>
     </div>
     </main>

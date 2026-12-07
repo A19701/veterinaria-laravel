@@ -156,7 +156,7 @@
               <select name="estado" id="filtro-estado" class="filter-dropdown-btn">
                 <option value="">Todos los estados</option>
                 @foreach ($estados as $opcion)
-                  <option value="{{ $opcion }}" {{ $estado == $opcion ? 'selected' : '' }}>{{ ucfirst($opcion) }}</option>
+                  <option value="{{ $opcion }}" {{ $estado == $opcion ? 'selected' : '' }}>{{ \App\Models\Cita::ESTADOS[$opcion] ?? ucfirst($opcion) }}</option>
                 @endforeach
               </select>
             </form>
@@ -169,7 +169,7 @@
             <div class="agenda-card" style="background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px;">
               <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
                 <strong>{{ \Carbon\Carbon::parse($cita->fecha_hora)->format('d/m/Y h:i A') }}</strong>
-                <span class="status-badge {{ $cita->estado == 'atendida' ? 'atendida' : ($cita->estado == 'cancelada' ? 'por-confirmar' : 'en-espera') }}">{{ ucfirst($cita->estado) }}</span>
+                <span class="status-badge {{ $cita->estado == 'atendida' ? 'atendida' : ($cita->estado == 'cancelada' ? 'por-confirmar' : ($cita->estado == 'en_proceso' ? 'en-consulta' : 'en-espera')) }}">{{ \App\Models\Cita::ESTADOS[$cita->estado] ?? ucfirst($cita->estado) }}</span>
               </div>
               <p style="margin: 6px 0 0;">
                 <strong>Paciente:</strong> {{ $cita->mascota_nombre }} ({{ $cita->especie }}) —

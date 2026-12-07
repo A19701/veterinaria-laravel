@@ -7,8 +7,25 @@ use Illuminate\Database\Eloquent\Model;
 class Cita extends Model
 {
     protected $table = 'citas';
+
     protected $primaryKey = 'id_cita';
+
     public $timestamps = false;
+
+    /**
+     * Cada cuántos minutos se puede agendar (una cita por doctor en cada espacio).
+     */
+    public const MINUTOS_POR_CITA = 30;
+
+    /**
+     * Estados de una cita: valor que se guarda => texto que se muestra.
+     */
+    public const ESTADOS = [
+        'programada' => 'En espera',
+        'en_proceso' => 'En proceso',
+        'atendida' => 'Terminada',
+        'cancelada' => 'Cancelada',
+    ];
 
     protected $fillable = [
         'fecha_hora',

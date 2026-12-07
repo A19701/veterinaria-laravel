@@ -127,7 +127,7 @@
             <div>
               <span class="tarjeta-titulo">Doctores de hoy</span>
               <div class="tarjeta-numero">{{ str_pad(count($doctores), 2, '0', STR_PAD_LEFT) }} <small>doctores</small></div>
-              <span class="tarjeta-detalle">Equipo disponible</span>
+              <span class="tarjeta-detalle">Atienden este {{ $ahora->translatedFormat('l') }}</span>
             </div>
             <span class="tarjeta-icono icono-morado"><i class="fa-solid fa-user-doctor"></i></span>
           </div>
@@ -141,12 +141,18 @@
             <p>Pequeñas patitas, grandes cuidados.<br>Todo lo que necesitas para hacer su día mejor.</p>
           </div>
           <div class="bienvenida-imagen">
+            <i class="fa-solid fa-paw huella huella-1"></i>
+            <i class="fa-solid fa-paw huella huella-2"></i>
+            <i class="fa-solid fa-paw huella huella-3"></i>
+
             <!-- Si se guarda una foto en public/img/bienvenida.png se muestra esa, si no el logo -->
-            @if (file_exists(public_path('img/bienvenida.png')))
-              <img src="{{ asset('img/bienvenida.png') }}" alt="Mascotas Healthy Pets">
-            @else
-              <img src="{{ asset('logo-V.png') }}" alt="Logo Healthy Pets">
-            @endif
+            <div class="marco-logo">
+              @if (file_exists(public_path('img/bienvenida.png')))
+                <img src="{{ asset('img/bienvenida.png') }}" alt="Mascotas Healthy Pets">
+              @else
+                <img src="{{ asset('logo-V.png') }}" alt="Logo Healthy Pets" width="312" height="220">
+              @endif
+            </div>
           </div>
         </section>
 
@@ -163,32 +169,109 @@
           <div class="doctores-lista">
             @forelse ($doctores as $doctor)
               <div class="doctor-tarjeta">
-                <div class="doctor-datos">
+                <div class="doctor-datos" tabindex="0">
                   <span class="doctor-iniciales">{{ mb_substr($doctor->nombre, 0, 1) }}{{ mb_substr($doctor->apellidos, 0, 1) }}</span>
                   <div class="doctor-nombre">
                     <strong>{{ $doctor->nombre }} {{ $doctor->apellidos }}</strong>
                     <span>{{ $doctor->especialidad }}</span>
                   </div>
+                  <div class="doctor-turno">
+                    @if ($doctor->en_turno)
+                      <span class="en-turno">● En turno</span>
+                    @else
+                      <span class="fuera-turno">● Fuera de turno</span>
+                    @endif
+                    <small>{{ substr($doctor->hora_entrada, 0, 5) }} – {{ substr($doctor->hora_salida, 0, 5) }}</small>
+                  </div>
+
+                  <!-- Recuadro flotante con la semana del doctor (sale al pasar el cursor) -->
+                  <div class="doctor-semana">
+                    <div class="semana-titulo">
+                      <strong>Semana de {{ $doctor->nombre }}</strong>
+                      <span class="semana-leyenda">
+                        <i class="punto libre"></i> Libre
+                        <i class="punto ocupada"></i> Ocupada
+                        <i class="punto pasada"></i> Ya pasó
+                      </span>
+                    </div>
+                    <div class="semana-dias">
+                      @foreach ($doctor->semana as $dia)
+                        <div class="semana-dia {{ $dia['fecha']->isToday() ? 'hoy' : '' }}">
+                          <span class="semana-dia-nombre">
+                            {{ ucfirst($dia['fecha']->translatedFormat('D')) }}
+                            <small>{{ $dia['fecha']->format('d/m') }}</small>
+                          </span>
+                          @if ($dia['trabaja'])
+                            @foreach ($dia['horas'] as $hora)
+                              <span class="semana-hora {{ $hora['libre'] ? 'libre' : ($hora['motivo'] === 'Ocupada' ? 'ocupada' : 'pasada') }}">{{ $hora['hora'] }}</span>
+                            @endforeach
+                          @else
+                            <span class="semana-no-atiende">No atiende</span>
+                          @endif
+                        </div>
+                      @endforeach
+                    </div>
+                  </div>
                 </div>
 
-                <div class="doctor-siguiente">
-                  @if ($doctor->siguiente_cita)
-                    <i class="fa-solid fa-paw"></i>
-                    <span>Siguiente: <b>{{ \Carbon\Carbon::parse($doctor->siguiente_cita->fecha_hora)->format('H:i') }}</b>
-                      · {{ $doctor->siguiente_cita->mascota_nombre }} ({{ $doctor->siguiente_cita->nombre_servicio }})</span>
-                  @elseif ($doctor->citas_hoy > 0)
-                    <i class="fa-regular fa-circle-check"></i>
-                    <span>{{ $doctor->citas_hoy }} citas atendidas hoy</span>
-                  @else
+                <div class="doctor-resumen">
+                  <span><b>{{ $doctor->citas->count() }}</b> citas hoy</span>
+                  <span><b>{{ $doctor->pendientes }}</b> pendientes</span>
+                  <span><b>{{ $doctor->horas_libres }}</b> horas libres</span>
+                </div>
+
+                <!-- Citas de hoy del doctor -->
+                @if ($doctor->citas->isNotEmpty())
+                  <ul class="doctor-citas">
+                    @foreach ($doctor->citas as $cita)
+                      <li class="doctor-cita estado-{{ $cita->estado }}">
+                        <b>{{ \Carbon\Carbon::parse($cita->fecha_hora)->format('H:i') }}</b>
+                        <span>{{ $cita->mascota_nombre }} · {{ $cita->nombre_servicio }}</span>
+                        <small>{{ \App\Models\Cita::ESTADOS[$cita->estado] ?? ucfirst($cita->estado) }}</small>
+                      </li>
+                    @endforeach
+                  </ul>
+                @else
+                  <div class="doctor-siguiente">
                     <i class="fa-regular fa-face-smile"></i>
                     <span>Agenda libre por ahora</span>
-                  @endif
-                </div>
+                  </div>
+                @endif
               </div>
             @empty
-              <p class="sin-doctores">Aún no hay doctores registrados.</p>
+              <p class="sin-doctores">Hoy ({{ $ahora->translatedFormat('l') }}) no atiende ningún doctor.</p>
             @endforelse
           </div>
+        </section>
+
+        <!-- Citas en espera (las que todavía no se atienden) -->
+        <section class="doctores-hoy citas-espera">
+          <div class="doctores-encabezado">
+            <div>
+              <h3>Citas en espera</h3>
+              <p>Pacientes que todavía no pasan a consulta.</p>
+            </div>
+            <a href="{{ route('citas') }}" class="ver-todas">Ver mis citas <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+
+          @forelse ($citasPendientes as $cita)
+            @php($fechaCita = \Carbon\Carbon::parse($cita->fecha_hora))
+            <div class="espera-fila">
+              <span class="espera-hora">
+                <b>{{ $fechaCita->format('H:i') }}</b>
+                <small>{{ $fechaCita->isToday() ? 'Hoy' : ucfirst($fechaCita->translatedFormat('D j M')) }}</small>
+              </span>
+              <span class="espera-datos">
+                <strong>{{ $cita->mascota_nombre }} ({{ $cita->especie }})</strong>
+                <small>{{ $cita->nombre_servicio }} · {{ $cita->vet_nombre }} {{ $cita->vet_apellidos }}</small>
+              </span>
+              @if ($fechaCita->isPast())
+                <span class="espera-aviso retrasada">Ya es su hora</span>
+              @endif
+            </div>
+          @empty
+            <p class="sin-doctores">No hay citas en espera.</p>
+          @endforelse
         </section>
 
         <!-- Pie -->

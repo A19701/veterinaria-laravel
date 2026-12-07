@@ -189,6 +189,166 @@ body {
 .btn-submit:hover {
   background-color: #723b43;
 }
+/* --- Mensajes de error del formulario --- */
+.alerta-error {
+  background-color: #fdecea;
+  color: #b3261e;
+  padding: 12px 16px;
+  border-radius: 10px;
+  margin-bottom: 18px;
+  font-size: 0.9rem;
+}
+
+.alerta-error p + p {
+  margin-top: 4px;
+}
+
+/* campos que ocupan las dos columnas */
+.grupo-completo {
+  grid-column: 1 / -1;
+}
+
+.aviso-agenda {
+  color: #8c7377;
+  font-size: 0.88rem;
+}
+
+/* --- Tarjetas para elegir veterinario --- */
+.lista-veterinarios {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.opcion-veterinario input,
+.opcion-hora input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.opcion-contenido {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  height: 100%;
+  padding: 12px 14px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.opcion-contenido strong {
+  color: #333;
+  font-size: 0.92rem;
+}
+
+.opcion-contenido small {
+  color: #8c7377;
+  font-size: 0.78rem;
+}
+
+.opcion-contenido em {
+  font-style: normal;
+  font-size: 0.75rem;
+  color: #2e7d32;
+  margin-top: 4px;
+}
+
+.opcion-veterinario:hover .opcion-contenido {
+  border-color: #8c4a53;
+}
+
+.opcion-veterinario input:checked + .opcion-contenido {
+  border-color: #8c4a53;
+  background-color: #f7eef0;
+  box-shadow: 0 0 0 2px #8c4a53 inset;
+}
+
+/* doctor que no atiende ese día o que ya está lleno: en negro y sin poder elegirse */
+.opcion-veterinario.saturado .opcion-contenido {
+  background-color: #2b1d20;
+  border-color: #2b1d20;
+  cursor: not-allowed;
+}
+
+.opcion-veterinario.saturado .opcion-contenido strong,
+.opcion-veterinario.saturado .opcion-contenido small {
+  color: #d9cdd0;
+}
+
+.opcion-veterinario.saturado .opcion-contenido em {
+  color: #ff9e9e;
+}
+
+/* --- Horas --- */
+.lista-horas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  gap: 8px;
+}
+
+.opcion-hora span {
+  display: block;
+  text-align: center;
+  padding: 9px 0;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.opcion-hora.libre span,
+.cuadro.libre {
+  background-color: #e8f5e9;
+  color: #2e7d32;
+  border: 1px solid #c8e6c9;
+}
+
+.opcion-hora.libre:hover span {
+  border-color: #2e7d32;
+}
+
+.opcion-hora input:checked + span {
+  background-color: #8c4a53;
+  border-color: #8c4a53;
+  color: #ffffff;
+}
+
+.opcion-hora.ocupada span,
+.cuadro.ocupada {
+  background-color: #2b1d20;
+  color: #8d7d80;
+  border: 1px solid #2b1d20;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+.opcion-hora.pasada span,
+.cuadro.pasada {
+  background-color: #f0f0f0;
+  color: #b5a9ab;
+  border: 1px solid #e5e5e5;
+  cursor: not-allowed;
+}
+
+.leyenda-horas {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: #8c7377;
+}
+
+.cuadro {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  margin-left: 8px;
+}
+
 /*nuevo boton +usurio*/
 .top-header {
   display: flex;

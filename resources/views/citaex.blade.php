@@ -84,7 +84,7 @@
             <p><strong>Servicio:</strong> {{ $ultimaCita->nombre_servicio }}</p>
             <p><strong>Veterinario:</strong> Dr(a). {{ $ultimaCita->vet_nombre }} {{ $ultimaCita->vet_apellidos }}</p>
             <p><strong>Fecha y Hora:</strong> {{ \Carbon\Carbon::parse($ultimaCita->fecha_hora)->format('d/m/Y h:i A') }}</p>
-            <p><strong>Estado:</strong> {{ ucfirst($ultimaCita->estado) }}</p>
+            <p><strong>Estado:</strong> {{ \App\Models\Cita::ESTADOS[$ultimaCita->estado] ?? ucfirst($ultimaCita->estado) }}</p>
         </div>
     @endif
 

@@ -152,3 +152,65 @@ body.auth-body {
     font-size: 16px;
   }
 }
+
+/* --- Días y horario del doctor (opcional) --- */
+.horario-doctor {
+  border: 1px solid #ead7d9;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin: 0 0 15px 0;
+}
+
+.horario-doctor legend {
+  font-size: 0.8rem;
+  color: #8c7377;
+  padding: 0 6px;
+}
+
+.dias-semana {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.dias-semana input {
+  display: none;
+}
+
+.dias-semana span {
+  display: inline-block;
+  padding: 6px 10px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  color: #555;
+  cursor: pointer;
+}
+
+.dias-semana input:checked + span {
+  background-color: #8c4a53;
+  border-color: #8c4a53;
+  color: #ffffff;
+}
+
+.horas-doctor {
+  display: flex;
+  gap: 12px;
+}
+
+.horas-doctor label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  font-size: 0.8rem;
+  color: #666;
+}
+
+.horas-doctor input {
+  padding: 8px 10px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}

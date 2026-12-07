@@ -86,6 +86,23 @@
                         <input type="password" name="password_confirmation" placeholder="Confirmar contraseña" required>
                     </div>
 
+                    <!-- Solo para doctores: días y horario en que atiende (si se deja vacío es una cuenta de empleado) -->
+                    <fieldset class="horario-doctor">
+                        <legend>Si es doctor: días y horario en que atiende</legend>
+                        <div class="dias-semana">
+                            @foreach (\App\Models\Veterinario::DIAS as $numero => $dia)
+                                <label>
+                                    <input type="checkbox" name="dias_trabajo[]" value="{{ $numero }}" {{ in_array($numero, old('dias_trabajo', [])) ? 'checked' : '' }}>
+                                    <span>{{ mb_substr($dia, 0, 3) }}</span>
+                                </label>
+                            @endforeach
+                        </div>
+                        <div class="horas-doctor">
+                            <label>Entrada <input type="time" name="hora_entrada" value="{{ old('hora_entrada') }}" step="1800"></label>
+                            <label>Salida <input type="time" name="hora_salida" value="{{ old('hora_salida') }}" step="1800"></label>
+                        </div>
+                    </fieldset>
+
                     <button type="submit" class="btn-register">Registrarse</button>
                 </form>
 
