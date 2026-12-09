@@ -1,0 +1,39 @@
+# Configuración para desplegar en Render (plan gratis)
+services:
+  - type: web
+    name: healthy-pets
+    runtime: docker
+    plan: free
+    region: oregon
+    branch: main
+    healthCheckPath: /up
+    envVars:
+      - key: APP_NAME
+        value: Healthy Pets
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      # se pega a mano en Render (ver instrucciones)
+      - key: APP_KEY
+        sync: false
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL
+        fromDatabase:
+          name: healthy-pets-db
+          property: connectionString
+      - key: SESSION_DRIVER
+        value: database
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: sync
+      - key: LOG_CHANNEL
+        value: stderr
+
+databases:
+  - name: healthy-pets-db
+    plan: free
+    region: oregon
+    databaseName: veterinaria

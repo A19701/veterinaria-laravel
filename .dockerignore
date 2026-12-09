@@ -1,0 +1,11 @@
+.git
+.env
+node_modules
+vendor
+veterinaria-laravel
+bootstrap/cache/*.php
+storage/logs/*
+storage/framework/views/*
+storage/framework/sessions/*
+storage/framework/cache/data/*
+database/database.sqlite

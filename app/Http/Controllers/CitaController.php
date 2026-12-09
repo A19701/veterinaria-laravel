@@ -186,12 +186,13 @@ class CitaController extends Controller
             return back()->withErrors($error)->withInput();
         }
 
+        // en insertGetId se indica la llave (id_mascota, id_servicio) porque PostgreSQL busca "id" por default
         $cita = DB::transaction(function () use ($data) {
             $idMascota = DB::table('mascota_paciente')->insertGetId([
                 'nombre' => $data['mascota'],
                 'especie' => ucfirst($data['especie']),
                 'raza' => $data['raza'],
-            ]);
+            ], 'id_mascota');
 
             $nombreDueno = explode(' ', trim($data['dueno']), 2);
             DB::table('dueno_mascota')->insert([
@@ -206,7 +207,7 @@ class CitaController extends Controller
                 : DB::table('servicio')->insertGetId([
                     'nombre_servicio' => self::MOTIVOS[$data['motivo']],
                     'duracion_estimada' => Cita::MINUTOS_POR_CITA,
-                ]);
+                ], 'id_servicio');
 
             $cita = Cita::create([
                 'fecha_hora' => $data['fecha'].' '.$data['hora'].':00',
