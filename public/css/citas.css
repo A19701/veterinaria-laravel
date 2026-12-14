@@ -180,3 +180,65 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* --- Número de cita y enlace al expediente --- */
+.cita-numero {
+  margin-left: auto;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--texto-3);
+}
+
+.enlace-expediente {
+  color: inherit;
+  text-decoration: none;
+}
+
+.enlace-expediente:hover {
+  color: var(--primario);
+  text-decoration: underline;
+}
+
+/* --- Reprogramar, recordatorio y comprobante --- */
+.cita-acciones-extra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.accion-icono {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--texto-2);
+}
+
+.accion-icono:hover {
+  background-color: var(--primario-suave);
+  color: var(--primario-oscuro);
+}
+
+.accion-whatsapp {
+  color: #1f9d55;
+}
+
+.accion-whatsapp:hover {
+  background-color: #e6f6ec;
+  color: #17824a;
+}
+
+.accion-icono.deshabilitada {
+  color: var(--texto-3);
+  cursor: default;
+}
+
+.accion-icono.deshabilitada:hover {
+  background: none;
+  color: var(--texto-3);
+}

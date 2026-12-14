@@ -1,4 +1,4 @@
-{{-- Barra lateral de todas las vistas con sesión. Recibe $activo: inicio, agendar, citas o agenda --}}
+{{-- Barra lateral de todas las vistas con sesión. Recibe $activo: inicio, agendar, citas, agenda, pacientes o reportes --}}
 <aside class="sidebar">
   <div class="sidebar-logo">
     <div class="paw-icon-top"><i class="fa-solid fa-paw"></i></div>
@@ -22,6 +22,12 @@
     <a href="{{ route('agenda') }}" class="nav-item {{ $activo === 'agenda' ? 'active' : '' }}">
       <i class="fa-regular fa-calendar"></i> <span>Agenda</span>
     </a>
+    <a href="{{ route('pacientes') }}" class="nav-item {{ $activo === 'pacientes' ? 'active' : '' }}">
+      <i class="fa-solid fa-dog"></i> <span>Pacientes</span>
+    </a>
+    <a href="{{ route('reportes') }}" class="nav-item {{ $activo === 'reportes' ? 'active' : '' }}">
+      <i class="fa-solid fa-chart-column"></i> <span>Reportes</span>
+    </a>
   </nav>
 
   {{-- Usuario que inició sesión y botón para salir --}}
@@ -39,3 +45,5 @@
     </form>
   </div>
 </aside>
+
+@include('partials.avisos')

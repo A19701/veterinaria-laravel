@@ -2,56 +2,8 @@
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 
 uses(RefreshDatabase::class);
-
-/**
- * Crea un registro en veterinario. Sin días es una cuenta de empleado.
- *
- * @param  array<string, mixed>  $datos
- */
-function crearVeterinario(array $datos = []): int
-{
-    return DB::table('veterinario')->insertGetId($datos + [
-        'nombre' => fake()->firstName(),
-        'apellidos' => fake()->lastName(),
-        'especialidad' => 'Medicina general',
-        'email' => fake()->unique()->safeEmail(),
-        'password' => Hash::make('secreto'),
-    ]);
-}
-
-function crearCita(int $idVeterinario, string $fechaHora, string $estado = 'programada'): int
-{
-    $idMascota = DB::table('mascota_paciente')->insertGetId(['nombre' => 'Firulais', 'especie' => 'Perro']);
-    $idServicio = DB::table('servicio')->insertGetId(['nombre_servicio' => 'Consulta general']);
-
-    return DB::table('citas')->insertGetId([
-        'fecha_hora' => $fechaHora,
-        'veterinario_asignado' => $idVeterinario,
-        'paciente' => $idMascota,
-        'servicio' => $idServicio,
-        'estado' => $estado,
-    ]);
-}
-
-/**
- * @return array<string, string>
- */
-function datosCita(int $idVeterinario, string $fecha, string $hora): array
-{
-    return [
-        'dueno' => 'Laura Pérez',
-        'motivo' => 'general',
-        'mascota' => 'Michi',
-        'especie' => 'gato',
-        'raza' => 'Siamés',
-        'fecha' => $fecha,
-        'veterinario_asignado' => $idVeterinario,
-        'hora' => $hora,
-    ];
-}
 
 beforeEach(function () {
     // lunes 7 de diciembre de 2026, 9:00

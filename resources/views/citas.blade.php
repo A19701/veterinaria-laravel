@@ -26,17 +26,32 @@
             </div>
         </header>
 
-        @if(session('success'))
-            <div class="alerta alerta-exito">
-                <i class="fa-solid fa-circle-check"></i> <span>{{ session('success') }}</span>
-            </div>
-        @endif
-
         @if($errors->any())
             <div class="alerta alerta-error">
                 <i class="fa-solid fa-circle-exclamation"></i> <span>{{ $errors->first() }}</span>
             </div>
         @endif
+
+        <!-- Buscar y filtrar -->
+        <form method="GET" action="{{ route('citas') }}" class="barra-filtros tarjeta">
+            <div class="input-icon-group filtro-buscar">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" name="buscar" value="{{ $filtros['buscar'] ?? '' }}" placeholder="Buscar por mascota, dueño o doctor" aria-label="Buscar">
+            </div>
+            <select name="veterinario" aria-label="Doctor">
+                <option value="">Todos los doctores</option>
+                @foreach($veterinarios as $veterinario)
+                    <option value="{{ $veterinario->id_veterinario }}" {{ (string) ($filtros['veterinario'] ?? '') === (string) $veterinario->id_veterinario ? 'selected' : '' }}>
+                        {{ $veterinario->nombre }} {{ $veterinario->apellidos }}
+                    </option>
+                @endforeach
+            </select>
+            <input type="date" name="fecha" value="{{ $filtros['fecha'] ?? '' }}" aria-label="Día">
+            <button type="submit" class="btn btn-primario"><i class="fa-solid fa-filter"></i> Filtrar</button>
+            @if($hayFiltros)
+                <a href="{{ route('citas') }}" class="btn btn-secundario">Quitar filtros</a>
+            @endif
+        </form>
 
         @php
             // icono y botones de cada columna
@@ -61,9 +76,10 @@
                             <div class="cita-card-encabezado">
                                 <span class="cita-mascota-icono"><i class="fa-solid fa-paw"></i></span>
                                 <div>
-                                    <h3>{{ $cita->mascota_nombre }}</h3>
-                                    <small>{{ ucfirst($cita->especie) }}</small>
+                                    <h3><a href="{{ route('pacientes.show', $cita->id_mascota) }}" class="enlace-expediente" title="Ver expediente">{{ $cita->mascota_nombre }}</a></h3>
+                                    <small>{{ ucfirst($cita->especie) }}@if($cita->dueno_nombre) · {{ $cita->dueno_nombre }} {{ $cita->dueno_apellidos }}@endif</small>
                                 </div>
+                                <span class="cita-numero">#{{ $cita->id_cita }}</span>
                             </div>
                             <p><i class="fa-regular fa-calendar"></i> {{ \Carbon\Carbon::parse($cita->fecha_hora)->format('d/m/Y h:i A') }}</p>
                             <p><i class="fa-solid fa-notes-medical"></i> {{ $cita->nombre_servicio }}</p>
@@ -80,16 +96,39 @@
                                 @endforeach
 
                                 @if($estado !== 'atendida')
-                                    <form action="{{ route('citas.destroy', $cita->id_cita) }}" method="POST" onsubmit="return confirm('¿Estás seguro de cancelar esta cita?');">
+                                    <form action="{{ route('citas.destroy', $cita->id_cita) }}" method="POST"
+                                        data-confirmar="Se cancelará la cita de {{ $cita->mascota_nombre }} del {{ \Carbon\Carbon::parse($cita->fecha_hora)->format('d/m/Y \a \l\a\s H:i') }} y la hora quedará libre."
+                                        data-confirmar-boton="Sí, cancelar cita">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn-cancelar">Cancelar</button>
                                     </form>
                                 @endif
                             </div>
+
+                            <!-- Acciones extra: reprogramar, recordatorio y comprobante -->
+                            <div class="cita-acciones-extra">
+                                @if($estado === 'programada')
+                                    <a href="{{ route('citas.reprogramar', $cita->id_cita) }}" class="accion-icono" title="Reprogramar">
+                                        <i class="fa-regular fa-calendar-days"></i> Reprogramar
+                                    </a>
+                                    @if($cita->whatsapp)
+                                        <a href="{{ $cita->whatsapp }}" target="_blank" rel="noopener" class="accion-icono accion-whatsapp" title="Mandar recordatorio por WhatsApp">
+                                            <i class="fa-brands fa-whatsapp"></i> Recordar
+                                        </a>
+                                    @else
+                                        <span class="accion-icono deshabilitada" title="El dueño no tiene teléfono registrado">
+                                            <i class="fa-brands fa-whatsapp"></i> Sin teléfono
+                                        </span>
+                                    @endif
+                                @endif
+                                <a href="{{ route('citas.comprobante', $cita->id_cita) }}" target="_blank" class="accion-icono" title="Comprobante para imprimir">
+                                    <i class="fa-solid fa-print"></i> Comprobante
+                                </a>
+                            </div>
                         </div>
                     @empty
-                        <p class="columna-vacia"><i class="fa-regular fa-folder-open"></i> Sin citas aquí</p>
+                        <p class="columna-vacia"><i class="fa-regular fa-folder-open"></i> {{ $hayFiltros ? 'Ninguna cita coincide con la búsqueda' : 'Sin citas aquí' }}</p>
                     @endforelse
                 </section>
             @endforeach

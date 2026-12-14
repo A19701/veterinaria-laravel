@@ -1,7 +1,11 @@
 <?php
 
 use App\Http\Controllers\CitaController;
+use App\Http\Controllers\PacienteController;
+use App\Http\Controllers\ReporteController;
 use App\Http\Controllers\VeterinarioController;
+use App\Models\Cita;
+use App\Models\DuenoMascota;
 use App\Models\Veterinario;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -10,8 +14,25 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
 
-// 1. LOGIN (login.blade.php)
+// 0. PÁGINA DE BIENVENIDA PÚBLICA (bienvenida.blade.php): la clínica, sus servicios y sus doctores
 Route::get('/', function () {
+    $doctores = DB::table('veterinario')
+        ->whereNotNull('dias_trabajo')
+        ->where('dias_trabajo', '!=', '')
+        ->orderBy('nombre')
+        ->get()
+        ->each(function ($doctor) {
+            $doctor->dias = collect(explode(',', $doctor->dias_trabajo))
+                ->map(fn ($dia) => Veterinario::DIAS[(int) $dia] ?? null)
+                ->filter()
+                ->values();
+        });
+
+    return view('bienvenida', compact('doctores'));
+})->name('bienvenida');
+
+// 1. LOGIN (login.blade.php)
+Route::get('/login', function () {
     // si ya inició sesión lo mandamos al inicio
     if (session()->has('veterinario_id')) {
         return redirect()->route('dashboard');
@@ -20,7 +41,7 @@ Route::get('/', function () {
     return view('login');
 })->name('login');
 
-Route::post('/', function (Request $request) {
+Route::post('/login', function (Request $request) {
     $credentials = $request->validate([
         'email' => ['required', 'email'],
         'password' => ['required'],
@@ -165,27 +186,17 @@ Route::middleware('sesion')->group(function () {
 
     // 5. CONFIRMACIÓN DE CITA EXITOSA (citaex.blade.php)
     Route::get('/cita-exitosa', function () {
-        $ultimaCita = DB::table('citas')
-            ->join('mascota_paciente', 'citas.paciente', '=', 'mascota_paciente.id_mascota')
-            ->leftJoin('dueno_mascota', 'mascota_paciente.id_mascota', '=', 'dueno_mascota.id_mascota')
-            ->join('servicio', 'citas.servicio', '=', 'servicio.id_servicio')
-            ->join('veterinario', 'citas.veterinario_asignado', '=', 'veterinario.id_veterinario')
-            ->select(
-                'citas.id_cita',
-                'citas.fecha_hora',
-                'citas.estado',
-                'mascota_paciente.nombre as mascota_nombre',
-                'mascota_paciente.especie',
-                'dueno_mascota.nombre as dueno_nombre',
-                'dueno_mascota.apellidos as dueno_apellidos',
-                'servicio.nombre_servicio',
-                'veterinario.nombre as vet_nombre',
-                'veterinario.apellidos as vet_apellidos'
-            )
-            ->orderBy('citas.id_cita', 'desc')
-            ->first();
+        // la cita que se acaba de agendar; si no viene, la última registrada
+        $consulta = Cita::consultaDetallada();
+        $ultimaCita = session('id_cita')
+            ? $consulta->where('citas.id_cita', session('id_cita'))->first()
+            : $consulta->orderBy('citas.id_cita', 'desc')->first();
 
-        return view('citaex', compact('ultimaCita'));
+        $whatsapp = $ultimaCita
+            ? DuenoMascota::enlaceWhatsApp($ultimaCita->dueno_telefono, Cita::mensajeRecordatorio($ultimaCita))
+            : null;
+
+        return view('citaex', compact('ultimaCita', 'whatsapp'));
     })->name('citaex');
 
     // 6. MIS CITAS (citas.blade.php)
@@ -196,6 +207,23 @@ Route::middleware('sesion')->group(function () {
 
     // ruta para cambiar el estado (en espera, en proceso, terminada)
     Route::patch('/citas/{id}/estado', [CitaController::class, 'cambiarEstado'])->name('citas.estado');
+
+    // mover una cita en espera a otro día, hora o doctor
+    Route::get('/citas/{id}/reprogramar', [CitaController::class, 'reprogramar'])->whereNumber('id')->name('citas.reprogramar');
+    Route::patch('/citas/{id}/reprogramar', [CitaController::class, 'guardarReprogramacion'])->whereNumber('id')->name('citas.reprogramar.guardar');
+
+    // comprobante de la cita para imprimir o guardar en PDF
+    Route::get('/citas/{id}/comprobante', [CitaController::class, 'comprobante'])->whereNumber('id')->name('citas.comprobante');
+
+    // 8. PACIENTES Y EXPEDIENTE (pacientes/index.blade.php y pacientes/show.blade.php)
+    Route::get('/pacientes', [PacienteController::class, 'index'])->name('pacientes');
+    Route::get('/pacientes/{id}', [PacienteController::class, 'show'])->whereNumber('id')->name('pacientes.show');
+    Route::patch('/pacientes/{id}', [PacienteController::class, 'update'])->whereNumber('id')->name('pacientes.update');
+    Route::post('/pacientes/{id}/notas', [PacienteController::class, 'guardarNota'])->whereNumber('id')->name('pacientes.notas');
+    Route::post('/pacientes/{id}/vacunas', [PacienteController::class, 'guardarVacuna'])->whereNumber('id')->name('pacientes.vacunas');
+
+    // 9. REPORTE DEL MES (reportes.blade.php)
+    Route::get('/reportes', [ReporteController::class, 'index'])->name('reportes');
 
     // 7. AGENDA (agenda.blade.php)
     // recibe ?fecha=2026-11-19&vista=dia|semana|mes&estado=programada

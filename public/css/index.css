@@ -282,3 +282,77 @@
     width: 100%;
   }
 }
+
+/* --- Paciente que ya está registrado --- */
+.paciente-registrado,
+.cita-actual {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background-color: var(--primario-tenue);
+  border: 1px solid var(--primario-suave);
+}
+
+.paciente-registrado > div,
+.cita-actual > div {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.paciente-registrado strong,
+.cita-actual strong {
+  color: var(--texto);
+}
+
+.paciente-registrado small,
+.cita-actual span {
+  font-size: 0.8rem;
+  color: var(--texto-2);
+}
+
+.cita-mascota-icono {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--primario);
+  background-color: var(--superficie);
+}
+
+.cita-actual {
+  margin-bottom: 24px;
+}
+
+.cita-actual .cita-actual-fecha {
+  flex-shrink: 0;
+  text-align: right;
+  font-weight: 700;
+  color: var(--primario-oscuro);
+}
+
+.cita-actual-fecha small {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--texto-3);
+}
+
+.aviso-registrado {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--texto-3);
+}
+
+.aviso-registrado i {
+  color: var(--primario);
+}

@@ -1,0 +1,173 @@
+/* --- Comprobante de cita (pensado para imprimirse en una hoja) --- */
+.comprobante-body {
+  padding: 28px 16px 48px;
+}
+
+.comprobante-barra {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  max-width: 720px;
+  margin: 0 auto 16px;
+}
+
+.comprobante {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 36px 40px;
+}
+
+.comprobante-encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 22px;
+  border-bottom: 2px solid var(--primario);
+}
+
+.comprobante-marca {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.comprobante-marca img {
+  width: 92px;
+  height: auto;
+  border-radius: 12px;
+}
+
+.comprobante-marca h1 {
+  font-size: 1.4rem;
+}
+
+.comprobante-marca span {
+  font-size: 0.82rem;
+  color: var(--texto-3);
+}
+
+.comprobante-folio {
+  text-align: right;
+}
+
+.comprobante-folio small {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--texto-3);
+}
+
+.comprobante-folio strong {
+  font-size: 1.5rem;
+  color: var(--primario-oscuro);
+}
+
+.comprobante-fecha {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 24px 0;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background-color: var(--primario-tenue);
+}
+
+.comprobante-fecha > i {
+  font-size: 1.6rem;
+  color: var(--primario);
+}
+
+.comprobante-fecha > div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.comprobante-fecha strong {
+  font-size: 1.1rem;
+  color: var(--texto);
+}
+
+.comprobante-datos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 24px;
+}
+
+.comprobante-datos dt {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--texto-3);
+}
+
+.comprobante-datos dd {
+  font-size: 0.98rem;
+  color: var(--texto);
+}
+
+.comprobante-indicaciones {
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--borde-fuerte);
+}
+
+.comprobante-indicaciones h2 {
+  font-size: 0.95rem;
+  margin-bottom: 8px;
+}
+
+.comprobante-indicaciones ul {
+  padding-left: 20px;
+  font-size: 0.86rem;
+}
+
+.comprobante-pie {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 28px;
+  font-size: 0.74rem;
+  color: var(--texto-3);
+}
+
+@media (max-width: 600px) {
+  .comprobante {
+    padding: 24px 18px;
+  }
+
+  .comprobante-datos {
+    grid-template-columns: 1fr;
+  }
+
+  .comprobante-encabezado {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .comprobante-folio {
+    text-align: left;
+  }
+}
+
+@media print {
+  .comprobante-body {
+    padding: 0;
+  }
+
+  .comprobante {
+    border: none;
+    box-shadow: none;
+    padding: 0;
+  }
+
+  .comprobante-fecha {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

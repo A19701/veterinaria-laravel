@@ -106,3 +106,22 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* --- Recordatorio por WhatsApp y comprobante --- */
+.acciones-extra-cita {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px dashed var(--borde-fuerte);
+}
+
+.sin-telefono {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  color: var(--texto-3);
+}

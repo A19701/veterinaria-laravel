@@ -1,0 +1,484 @@
+/* --- Directorio de pacientes --- */
+.pacientes-totales {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.total-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background-color: var(--superficie);
+  border: 1px solid var(--borde);
+  font-size: 0.85rem;
+}
+
+.total-chip i {
+  color: var(--primario);
+}
+
+.total-chip b {
+  color: var(--texto);
+}
+
+.total-chip.chip-aviso {
+  background-color: var(--ambar-suave);
+  border-color: transparent;
+  color: var(--ambar);
+}
+
+.total-chip.chip-aviso i,
+.total-chip.chip-aviso b {
+  color: var(--ambar);
+}
+
+.pacientes-columnas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 22px;
+  align-items: start;
+  max-width: 1240px;
+}
+
+.pacientes-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.paciente-tarjeta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.paciente-tarjeta:hover {
+  border-color: var(--primario);
+  box-shadow: var(--sombra-alta);
+}
+
+.paciente-avatar,
+.ficha-avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 1.15rem;
+  color: var(--primario);
+  background-color: var(--primario-suave);
+}
+
+.especie-gato { color: var(--indigo); background-color: var(--indigo-suave); }
+.especie-otro { color: var(--ambar); background-color: var(--ambar-suave); }
+
+.paciente-datos {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.paciente-datos strong {
+  color: var(--texto);
+}
+
+.paciente-datos small,
+.paciente-dueno {
+  font-size: 0.8rem;
+  color: var(--texto-3);
+}
+
+.paciente-dueno i {
+  font-size: 0.72rem;
+}
+
+.paciente-visitas {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.paciente-visitas b {
+  font-size: 1.1rem;
+  color: var(--texto);
+}
+
+.paciente-visitas small,
+.paciente-visitas em {
+  font-size: 0.72rem;
+  font-style: normal;
+  color: var(--texto-3);
+}
+
+.paciente-flecha {
+  color: var(--texto-3);
+  font-size: 0.8rem;
+}
+
+.vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--texto-3);
+}
+
+.vacio i {
+  font-size: 2rem;
+  color: var(--primario-suave);
+}
+
+.paginacion {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  margin-top: 18px;
+  font-size: 0.85rem;
+}
+
+/* --- Panel de vacunas --- */
+.panel-vacunas,
+.expediente-seccion {
+  padding: 20px;
+}
+
+.panel-vacunas {
+  position: sticky;
+  top: 20px;
+}
+
+.panel-icono {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--ambar);
+  background-color: var(--ambar-suave);
+}
+
+.vacuna-fila,
+.historial-fila {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 0;
+  border-top: 1px solid var(--borde);
+}
+
+.vacuna-fila > div,
+.historial-fila > div {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.vacuna-fila a {
+  text-decoration: none;
+}
+
+.vacuna-fila strong,
+.historial-fila strong {
+  font-size: 0.88rem;
+  color: var(--texto);
+}
+
+.vacuna-fila small,
+.historial-fila small {
+  font-size: 0.76rem;
+  color: var(--texto-3);
+}
+
+/* --- Expediente --- */
+.ficha {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 24px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.ficha-avatar {
+  width: 76px;
+  height: 76px;
+  border-radius: 22px;
+  font-size: 2rem;
+}
+
+.ficha-principal {
+  flex: 1;
+  min-width: 240px;
+}
+
+.ficha-etiqueta {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--primario);
+}
+
+.ficha h1 {
+  font-size: 1.7rem;
+  margin: 2px 0 8px;
+}
+
+.ficha-datos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: 0.86rem;
+}
+
+.ficha-datos i,
+.ficha-dueno i {
+  color: var(--texto-3);
+  margin-right: 4px;
+}
+
+.ficha-dueno {
+  margin-top: 8px;
+  font-size: 0.86rem;
+}
+
+.ficha-acciones {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.expediente-resumen {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.resumen-chip {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px;
+  border-radius: var(--radio);
+  background-color: var(--superficie);
+  border: 1px solid var(--borde);
+}
+
+.resumen-chip b {
+  font-size: 1.3rem;
+  color: var(--texto);
+}
+
+.resumen-chip span {
+  font-size: 0.78rem;
+  color: var(--texto-3);
+}
+
+.expediente-columnas {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.expediente-lateral {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* formularios que se abren dentro de cada panel */
+.formulario-desplegable {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+  background-color: var(--primario-tenue);
+  border: 1px solid var(--primario-suave);
+}
+
+.formulario-desplegable[hidden] {
+  display: none;
+}
+
+.formulario-botones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.atajos-fecha {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: var(--texto-3);
+}
+
+.atajos-fecha button {
+  padding: 4px 10px;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: 999px;
+  background-color: var(--superficie);
+  font-size: 0.76rem;
+  color: var(--texto-2);
+  cursor: pointer;
+}
+
+.atajos-fecha button:hover {
+  border-color: var(--primario);
+  color: var(--primario);
+}
+
+/* línea de tiempo de notas */
+.linea-tiempo {
+  list-style: none;
+}
+
+.nota {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  padding-bottom: 18px;
+}
+
+.nota::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 14px;
+  bottom: 0;
+  width: 2px;
+  background-color: var(--borde);
+}
+
+.nota:last-child::before {
+  display: none;
+}
+
+.nota-punto {
+  width: 12px;
+  height: 12px;
+  margin-top: 4px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background-color: var(--primario);
+  box-shadow: 0 0 0 3px var(--primario-suave);
+}
+
+.nota-contenido {
+  flex: 1;
+  min-width: 0;
+}
+
+.nota-encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.nota-encabezado strong {
+  font-size: 0.9rem;
+  color: var(--texto);
+}
+
+.nota-contenido p {
+  font-size: 0.86rem;
+  margin-bottom: 4px;
+  white-space: pre-line;
+}
+
+.nota-contenido b {
+  color: var(--texto);
+}
+
+.nota-doctor {
+  font-size: 0.75rem;
+  color: var(--texto-3);
+}
+
+.historial-fecha {
+  width: 46px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 0;
+  border-radius: 10px;
+  background-color: var(--fondo);
+}
+
+.historial-fecha b {
+  font-size: 1rem;
+  color: var(--texto);
+  line-height: 1.1;
+}
+
+.historial-fecha small {
+  font-size: 0.66rem;
+  color: var(--texto-3);
+}
+
+.historial-acciones {
+  display: flex;
+  gap: 4px;
+}
+
+/* --- Pantallas medianas y celular --- */
+@media (max-width: 1100px) {
+  .pacientes-columnas,
+  .expediente-columnas {
+    grid-template-columns: 1fr;
+  }
+
+  .panel-vacunas {
+    position: static;
+  }
+}
+
+@media (max-width: 860px) {
+  .expediente-resumen {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ficha {
+    padding: 18px;
+  }
+
+  .ficha-acciones,
+  .ficha-acciones .btn {
+    width: 100%;
+  }
+
+  .paciente-flecha {
+    display: none;
+  }
+
+  .historial-fila {
+    flex-wrap: wrap;
+  }
+}

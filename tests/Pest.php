@@ -1,6 +1,8 @@
 <?php
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 /*
@@ -44,7 +46,64 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+/**
+ * Crea un registro en veterinario. Sin días es una cuenta de empleado.
+ *
+ * @param  array<string, mixed>  $datos
+ */
+function crearVeterinario(array $datos = []): int
 {
-    // ..
+    return DB::table('veterinario')->insertGetId($datos + [
+        'nombre' => fake()->firstName(),
+        'apellidos' => fake()->lastName(),
+        'especialidad' => 'Medicina general',
+        'email' => fake()->unique()->safeEmail(),
+        'password' => Hash::make('secreto'),
+    ]);
+}
+
+/**
+ * Crea una cita; si no se da la mascota se crea una nueva sin dueño.
+ */
+function crearCita(int $idVeterinario, string $fechaHora, string $estado = 'programada', ?int $idMascota = null, string $servicio = 'Consulta general'): int
+{
+    $idMascota ??= DB::table('mascota_paciente')->insertGetId(['nombre' => 'Firulais', 'especie' => 'Perro'], 'id_mascota');
+    $idServicio = DB::table('servicio')->where('nombre_servicio', $servicio)->value('id_servicio')
+        ?? DB::table('servicio')->insertGetId(['nombre_servicio' => $servicio], 'id_servicio');
+
+    return DB::table('citas')->insertGetId([
+        'fecha_hora' => $fechaHora,
+        'veterinario_asignado' => $idVeterinario,
+        'paciente' => $idMascota,
+        'servicio' => $idServicio,
+        'estado' => $estado,
+    ]);
+}
+
+/**
+ * @return array<string, string>
+ */
+function datosCita(int $idVeterinario, string $fecha, string $hora): array
+{
+    return [
+        'dueno' => 'Laura Pérez',
+        'motivo' => 'general',
+        'mascota' => 'Michi',
+        'especie' => 'gato',
+        'raza' => 'Siamés',
+        'fecha' => $fecha,
+        'veterinario_asignado' => $idVeterinario,
+        'hora' => $hora,
+    ];
+}
+
+/**
+ * Crea una mascota con su dueño y regresa el id de la mascota.
+ */
+function crearMascota(string $nombre = 'Firulais', ?string $telefono = '5512345678'): int
+{
+    $idMascota = DB::table('mascota_paciente')->insertGetId(['nombre' => $nombre, 'especie' => 'Perro', 'raza' => 'Mestizo'], 'id_mascota');
+    DB::table('dueno_mascota')->insert(['nombre' => 'Laura', 'apellidos' => 'Pérez', 'telefono' => $telefono, 'id_mascota' => $idMascota]);
+
+    return $idMascota;
 }

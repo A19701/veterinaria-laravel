@@ -1,0 +1,291 @@
+/* --- Reporte del mes --- */
+.selector-mes input[type="month"] {
+  padding: 10px 12px;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: var(--radio-chico);
+  font-size: 0.9rem;
+  color: var(--texto);
+  background-color: var(--superficie);
+}
+
+.reporte-tarjetas {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.reporte-tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px 20px;
+}
+
+.reporte-titulo {
+  font-size: 0.8rem;
+  color: var(--texto-3);
+}
+
+.reporte-titulo i {
+  margin-right: 4px;
+}
+
+.reporte-numero {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--texto);
+  line-height: 1.15;
+}
+
+.reporte-numero small {
+  color: var(--texto-3);
+  font-weight: 400;
+}
+
+.reporte-detalle {
+  font-size: 0.78rem;
+  color: var(--texto-2);
+}
+
+.reporte-tarjeta.destacada {
+  background-color: var(--primario);
+  border-color: var(--primario);
+}
+
+.reporte-tarjeta.destacada .reporte-titulo,
+.reporte-tarjeta.destacada .reporte-detalle {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.reporte-tarjeta.destacada .reporte-numero {
+  color: #ffffff;
+}
+
+.reporte-panel {
+  padding: 22px;
+  margin-bottom: 18px;
+}
+
+.reporte-columnas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.reporte-columnas .reporte-panel {
+  margin-bottom: 0;
+}
+
+/* --- Gráfica de citas por día (una sola serie, un solo color) --- */
+.grafica-dias {
+  position: relative;
+  height: 220px;
+  margin: 8px 0 34px 28px;
+}
+
+.grafica-guia {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed var(--borde);
+}
+
+.grafica-guia.base {
+  bottom: 0;
+  border-top: 1px solid var(--borde-fuerte);
+}
+
+.grafica-guia span {
+  position: absolute;
+  left: -28px;
+  top: -8px;
+  width: 22px;
+  text-align: right;
+  font-size: 0.7rem;
+  color: var(--texto-3);
+}
+
+.grafica-barras {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.barra-dia {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  cursor: default;
+  outline: none;
+}
+
+/* zona de hover más grande que la barra */
+.barra-dia:hover,
+.barra-dia:focus-visible {
+  background-color: var(--primario-tenue);
+}
+
+.barra-dia .barra-relleno {
+  width: 70%;
+  max-width: 22px;
+  border-radius: 4px 4px 0 0;
+  background-color: var(--primario);
+}
+
+.barra-etiqueta {
+  position: absolute;
+  bottom: -22px;
+  font-size: 0.7rem;
+  color: var(--texto-3);
+}
+
+/* tooltip */
+.barra-dia::after {
+  content: attr(data-detalle);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 10px;
+  border-radius: 8px;
+  background-color: var(--texto);
+  color: #ffffff;
+  font-size: 0.74rem;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+  z-index: 5;
+}
+
+.barra-dia:hover::after,
+.barra-dia:focus-visible::after {
+  opacity: 1;
+}
+
+.barra-dia:first-child::after { left: 0; transform: none; }
+.barra-dia:last-child::after { left: auto; right: 0; transform: none; }
+
+/* --- Barras horizontales (servicios y doctores) --- */
+.barra-horizontal {
+  display: grid;
+  grid-template-columns: minmax(110px, 38%) 1fr 34px;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 6px;
+  border-radius: 8px;
+  outline: none;
+}
+
+.barra-horizontal:hover,
+.barra-horizontal:focus-visible {
+  background-color: var(--primario-tenue);
+}
+
+.barra-nombre {
+  font-size: 0.85rem;
+  color: var(--texto);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.barra-pista {
+  height: 12px;
+  border-radius: 4px;
+  background-color: var(--fondo);
+  overflow: hidden;
+}
+
+.barra-horizontal .barra-relleno {
+  display: block;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background-color: var(--primario);
+}
+
+.barra-valor {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--texto);
+  text-align: right;
+}
+
+/* --- Ver como tabla --- */
+.ver-tabla summary {
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--primario);
+}
+
+.ver-tabla table {
+  width: 100%;
+  max-width: 360px;
+  margin-top: 10px;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.ver-tabla th,
+.ver-tabla td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--borde);
+  text-align: left;
+}
+
+.ver-tabla td:last-child,
+.ver-tabla th:last-child {
+  text-align: right;
+}
+
+/* --- Pantallas medianas y celular --- */
+@media (max-width: 1100px) {
+  .reporte-tarjetas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .reporte-columnas {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .reporte-tarjetas {
+    grid-template-columns: 1fr;
+  }
+
+  .grafica-dias {
+    height: 170px;
+  }
+
+  .selector-mes {
+    flex-wrap: nowrap;
+  }
+
+  .selector-mes input[type="month"] {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+@media print {
+  .reporte-tarjeta.destacada {
+    background: #ffffff;
+    border-color: var(--borde);
+  }
+
+  .reporte-tarjeta.destacada * {
+    color: var(--texto) !important;
+  }
+
+  .ver-tabla {
+    display: none;
+  }
+}

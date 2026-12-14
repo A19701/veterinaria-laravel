@@ -44,46 +44,75 @@
               <span class="seccion-numero">1</span>
               <div>
                 <h3>Paciente</h3>
-                <p>Datos del dueño y de la mascota.</p>
+                <p>{{ $mascotaRegistrada ? 'Paciente que ya está registrado en la clínica.' : 'Datos del dueño y de la mascota.' }}</p>
               </div>
             </div>
 
-            <div class="form-group">
-              <label for="dueno">Nombre del dueño</label>
-              <input type="text" id="dueno" name="dueno" value="{{ old('dueno') }}" placeholder="Nombre completo" required>
-            </div>
-            <div class="form-group">
-              <label for="motivo">Motivo de la consulta</label>
-              <select id="motivo" name="motivo" required>
-                <option value="" disabled {{ old('motivo') ? '' : 'selected' }}>Selecciona el motivo</option>
-                <option value="urgencia" {{ old('motivo') == 'urgencia' ? 'selected' : '' }}>Urgencia</option>
-                <option value="general" {{ old('motivo') == 'general' ? 'selected' : '' }}>General</option>
-                <option value="vacunacion" {{ old('motivo') == 'vacunacion' ? 'selected' : '' }}>Vacunación</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="mascota">Nombre de la mascota</label>
-              <input type="text" id="mascota" name="mascota" value="{{ old('mascota') }}" placeholder="Nombre" required>
-            </div>
-            <div class="form-group">
-              <label for="especie">Especie</label>
-              <select id="especie" name="especie" required>
-                <option value="" disabled {{ old('especie') ? '' : 'selected' }}>Selecciona la especie</option>
-                <option value="perro" {{ old('especie') == 'perro' ? 'selected' : '' }}>Perro</option>
-                <option value="gato" {{ old('especie') == 'gato' ? 'selected' : '' }}>Gato</option>
-                <option value="otro" {{ old('especie') == 'otro' ? 'selected' : '' }}>Otro</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="raza">Raza</label>
-              <select id="raza" name="raza" required>
-                <option value="" disabled {{ old('raza') ? '' : 'selected' }}>Selecciona la raza</option>
-                <option value="Golden Retriever" {{ old('raza') == 'Golden Retriever' ? 'selected' : '' }}>Golden Retriever</option>
-                <option value="Mestizo" {{ old('raza') == 'Mestizo' ? 'selected' : '' }}>Mestizo</option>
-                <option value="Siamés" {{ old('raza') == 'Siamés' ? 'selected' : '' }}>Siamés</option>
-                <option value="Otra" {{ old('raza') == 'Otra' ? 'selected' : '' }}>Otra</option>
-              </select>
-            </div>
+            @if ($mascotaRegistrada)
+              {{-- paciente que ya vino antes: no se vuelve a capturar --}}
+              <input type="hidden" name="id_mascota" value="{{ $mascotaRegistrada->id_mascota }}">
+              <div class="paciente-registrado grupo-completo">
+                <span class="cita-mascota-icono"><i class="fa-solid fa-paw"></i></span>
+                <div>
+                  <strong>{{ $mascotaRegistrada->nombre }}</strong>
+                  <small>{{ ucfirst($mascotaRegistrada->especie) }}{{ $mascotaRegistrada->raza ? ' · '.$mascotaRegistrada->raza : '' }}
+                    @if ($mascotaRegistrada->dueno_nombre) · Dueño: {{ $mascotaRegistrada->dueno_nombre }} {{ $mascotaRegistrada->dueno_apellidos }} @endif
+                  </small>
+                </div>
+                <a href="{{ route('home') }}" class="btn btn-secundario btn-chico">Otro paciente</a>
+              </div>
+              <div class="form-group">
+                <label for="motivo">Motivo de la consulta</label>
+                @include('partials.select-motivo')
+              </div>
+              <div class="form-group">
+                <label for="telefono">Teléfono del dueño <small class="opcional">(para recordatorios)</small></label>
+                <input type="tel" id="telefono" name="telefono" inputmode="numeric" maxlength="10" pattern="[0-9]{10}"
+                  value="{{ old('telefono', $mascotaRegistrada->dueno_telefono) }}" placeholder="10 dígitos">
+              </div>
+            @else
+              <div class="form-group">
+                <label for="dueno">Nombre del dueño</label>
+                <input type="text" id="dueno" name="dueno" value="{{ old('dueno') }}" placeholder="Nombre completo" required>
+              </div>
+              <div class="form-group">
+                <label for="telefono">Teléfono del dueño <small class="opcional">(para recordatorios)</small></label>
+                <input type="tel" id="telefono" name="telefono" inputmode="numeric" maxlength="10" pattern="[0-9]{10}"
+                  value="{{ old('telefono') }}" placeholder="10 dígitos">
+              </div>
+              <div class="form-group">
+                <label for="mascota">Nombre de la mascota</label>
+                <input type="text" id="mascota" name="mascota" value="{{ old('mascota') }}" placeholder="Nombre" required>
+              </div>
+              <div class="form-group">
+                <label for="motivo">Motivo de la consulta</label>
+                @include('partials.select-motivo')
+              </div>
+              <div class="form-group">
+                <label for="especie">Especie</label>
+                <select id="especie" name="especie" required>
+                  <option value="" disabled {{ old('especie') ? '' : 'selected' }}>Selecciona la especie</option>
+                  <option value="perro" {{ old('especie') == 'perro' ? 'selected' : '' }}>Perro</option>
+                  <option value="gato" {{ old('especie') == 'gato' ? 'selected' : '' }}>Gato</option>
+                  <option value="otro" {{ old('especie') == 'otro' ? 'selected' : '' }}>Otro</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="raza">Raza</label>
+                <select id="raza" name="raza" required>
+                  <option value="" disabled {{ old('raza') ? '' : 'selected' }}>Selecciona la raza</option>
+                  <option value="Golden Retriever" {{ old('raza') == 'Golden Retriever' ? 'selected' : '' }}>Golden Retriever</option>
+                  <option value="Mestizo" {{ old('raza') == 'Mestizo' ? 'selected' : '' }}>Mestizo</option>
+                  <option value="Siamés" {{ old('raza') == 'Siamés' ? 'selected' : '' }}>Siamés</option>
+                  <option value="Otra" {{ old('raza') == 'Otra' ? 'selected' : '' }}>Otra</option>
+                </select>
+              </div>
+              <p class="aviso-registrado grupo-completo">
+                <i class="fa-solid fa-circle-info"></i>
+                ¿La mascota ya vino antes? Búscala en <a href="{{ route('pacientes') }}">Pacientes</a> y agenda desde su expediente para no capturarla otra vez.
+              </p>
+            @endif
+
             <div class="seccion-formulario">
               <span class="seccion-numero">2</span>
               <div>
@@ -92,31 +121,12 @@
               </div>
             </div>
 
-            <div class="form-group">
-              <label for="fecha">Fecha</label>
-              <input type="date" id="fecha" name="fecha" value="{{ old('fecha') }}" min="{{ now()->toDateString() }}" required>
-            </div>
-
-            <!-- Doctores de esa fecha: los que no atienden o ya están llenos salen en negro -->
-            <div class="form-group grupo-completo">
-              <label>Veterinario</label>
-              <div id="lista-veterinarios" class="lista-veterinarios">
-                <p class="aviso-agenda">Primero elige una fecha para ver los doctores disponibles.</p>
-              </div>
-            </div>
-
-            <!-- Horas del doctor (cada {{ \App\Models\Cita::MINUTOS_POR_CITA }} minutos) -->
-            <div class="form-group grupo-completo">
-              <label>Hora</label>
-              <div id="lista-horas" class="lista-horas">
-                <p class="aviso-agenda">Elige un veterinario para ver sus horas.</p>
-              </div>
-              <span class="leyenda-horas">
-                <i class="cuadro libre"></i> Disponible
-                <i class="cuadro ocupada"></i> Ocupada
-                <i class="cuadro pasada"></i> Ya pasó
-              </span>
-            </div>
+            @include('partials.selector-horario', [
+              'formulario' => 'form-cita',
+              'fechaInicial' => old('fecha'),
+              'veterinarioInicial' => old('veterinario_asignado'),
+              'horaInicial' => old('hora'),
+            ])
 
             <div class="form-actions">
               <a href="{{ route('dashboard') }}" class="btn btn-secundario">Cancelar</a>
@@ -128,119 +138,5 @@
     </main>
   </div>
 
-  <script>
-    const urlDisponibilidad = @json(route('citas.disponibilidad'));
-    const campoFecha = document.getElementById('fecha');
-    const listaVeterinarios = document.getElementById('lista-veterinarios');
-    const listaHoras = document.getElementById('lista-horas');
-
-    // lo que se había elegido antes (si regresó por un error)
-    let veterinarioElegido = @json(old('veterinario_asignado'));
-    let horaElegida = @json(old('hora'));
-    let veterinarios = [];
-
-    function aviso(texto) {
-      return `<p class="aviso-agenda">${texto}</p>`;
-    }
-
-    // pide al servidor los doctores y sus horas de la fecha elegida
-    async function cargarDisponibilidad() {
-      if (!campoFecha.value) {
-        return;
-      }
-
-      listaVeterinarios.innerHTML = aviso('Cargando doctores...');
-      listaHoras.innerHTML = aviso('Elige un veterinario para ver sus horas.');
-
-      try {
-        const respuesta = await fetch(`${urlDisponibilidad}?fecha=${campoFecha.value}`, {
-          headers: { 'Accept': 'application/json' }
-        });
-        const datos = await respuesta.json();
-        veterinarios = datos.veterinarios || [];
-        pintarVeterinarios();
-      } catch (error) {
-        listaVeterinarios.innerHTML = aviso('No se pudo cargar la disponibilidad. Intenta de nuevo.');
-      }
-    }
-
-    function pintarVeterinarios() {
-      if (veterinarios.length === 0) {
-        listaVeterinarios.innerHTML = aviso('Aún no hay doctores con horario registrado.');
-        return;
-      }
-
-      listaVeterinarios.innerHTML = veterinarios.map((vet) => {
-        const bloqueado = !vet.trabaja || vet.lleno;
-        let detalle = `${vet.horario} · ${vet.libres} horas libres`;
-        if (!vet.trabaja) {
-          detalle = 'No atiende este día';
-        } else if (vet.lleno) {
-          detalle = 'Sin horas disponibles';
-        }
-
-        return `
-          <label class="opcion-veterinario ${bloqueado ? 'saturado' : ''}">
-            <input type="radio" name="veterinario_asignado" value="${vet.id}"
-              ${bloqueado ? 'disabled' : ''} ${String(vet.id) === String(veterinarioElegido) && !bloqueado ? 'checked' : ''}>
-            <span class="opcion-contenido">
-              <strong>${vet.nombre}</strong>
-              <small>${vet.especialidad ?? ''}</small>
-              <em>${detalle}</em>
-            </span>
-          </label>`;
-      }).join('');
-
-      const marcado = listaVeterinarios.querySelector('input:checked');
-      if (marcado) {
-        pintarHoras(marcado.value);
-      }
-    }
-
-    function pintarHoras(idVeterinario) {
-      const vet = veterinarios.find((v) => String(v.id) === String(idVeterinario));
-      if (!vet) {
-        return;
-      }
-
-      listaHoras.innerHTML = vet.horas.map((hora) => {
-        const clase = hora.libre ? 'libre' : (hora.motivo === 'Ocupada' ? 'ocupada' : 'pasada');
-        return `
-          <label class="opcion-hora ${clase}" title="${hora.motivo ?? 'Disponible'}">
-            <input type="radio" name="hora" value="${hora.hora}" required
-              ${hora.libre ? '' : 'disabled'} ${hora.libre && hora.hora === horaElegida ? 'checked' : ''}>
-            <span>${hora.hora}</span>
-          </label>`;
-      }).join('');
-    }
-
-    campoFecha.addEventListener('change', () => {
-      veterinarioElegido = null;
-      horaElegida = null;
-      cargarDisponibilidad();
-    });
-
-    listaVeterinarios.addEventListener('change', (evento) => {
-      if (evento.target.name === 'veterinario_asignado') {
-        veterinarioElegido = evento.target.value;
-        horaElegida = null;
-        pintarHoras(evento.target.value);
-      }
-    });
-
-    // no dejar enviar sin doctor ni hora
-    document.getElementById('form-cita').addEventListener('submit', (evento) => {
-      if (!listaVeterinarios.querySelector('input:checked')) {
-        evento.preventDefault();
-        alert('Elige un veterinario con horas disponibles.');
-      } else if (!listaHoras.querySelector('input:checked')) {
-        evento.preventDefault();
-        alert('Elige una hora disponible.');
-      }
-    });
-
-    // si regresó con un error, se vuelve a cargar lo que tenía
-    cargarDisponibilidad();
-  </script>
 </body>
 </html>
