@@ -13,87 +13,66 @@
 <body>
 
 <div class="app-container">
-    <!-- Barra Lateral (Sidebar) -->
-    <aside class="sidebar">
-        <div class="sidebar-logo">
-            <div class="paw-icon-top"><i class="fa-solid fa-paw"></i></div>
-            <div>
-                <h2>Healthy Pets</h2>
-                <span>Clínica Veterinaria</span>
-            </div>
-        </div>
-        
-        <nav class="sidebar-nav">
-    <!-- Botón Inicio (Casita) -> Redirige al Inicio -->
-    <a href="{{ route('dashboard') }}" class="nav-item">
-        <i class="fa-solid fa-house"></i> <span>Inicio</span>
-    </a>
-
-    <!-- Botón Agendar cita (Calendario) -> Redirige al index -->
-    <a href="{{ route('home') }}" class="nav-item">
-        <i class="fa-regular fa-calendar-days"></i> <span>Agendar cita</span>
-    </a>
-
-    <!-- Botón Mis citas -> Redirige a la vista de citas -->
-    <a href="{{ route('citas') }}" class="nav-item">
-        <i class="fa-solid fa-list-check"></i> <span>Mis citas</span>
-    </a>
-
-    <!-- Botón Agenda -> Se mantiene en la agenda -->
-    <a href="{{ route('agenda') }}" class="nav-item">
-        <i class="fa-solid fa-calendar-week"></i> <span>Agenda</span>
-    </a>
-
-      </nav>
-        
-    </aside>
+    @include('partials.sidebar', ['activo' => 'agendar'])
 
     <!-- Contenido Principal -->
     <main class="main-content">
-        <!-- Barra Superior -->
-        <header class="top-header">
-            <div class="user-profile">
-                <i class='fa-regular fa-user'></i> Usuario
-            </div>
-        </header>
-
-        <!-- Tarjeta de Confirmación de Cita -->
         <div class="success-container">
-            <div class="success-card">
-                
-                <!-- Círculo de Verificación con icono -->
+            <div class="success-card tarjeta">
+
+                <!-- Círculo de verificación -->
                 <div class="check-circle">
                     <i class="fa-solid fa-check"></i>
                 </div>
 
-               <div class="cita-exitosa-card">
-                <h2>¡Cita agendada con éxito!</h2>
+                <h1>¡Cita agendada con éxito!</h1>
 
-    @if (session('cita_creada'))
-        <p class="mensaje-exito">{{ session('cita_creada') }}</p>
-    @elseif (session('success'))
-        <p class="mensaje-exito">{{ session('success') }}</p>
-    @endif
+                @if (session('cita_creada'))
+                    <p class="mensaje-exito">{{ session('cita_creada') }}</p>
+                @elseif (session('success'))
+                    <p class="mensaje-exito">{{ session('success') }}</p>
+                @else
+                    <p class="mensaje-exito">Estos son los datos de la cita.</p>
+                @endif
 
-    @if ($ultimaCita)
-        <div class="resumen-cita">
-            <p><strong>Paciente:</strong> {{ $ultimaCita->mascota_nombre }} ({{ $ultimaCita->especie }})</p>
-            @if ($ultimaCita->dueno_nombre)
-                <p><strong>Dueño:</strong> {{ $ultimaCita->dueno_nombre }} {{ $ultimaCita->dueno_apellidos }}</p>
-            @endif
-            <p><strong>Servicio:</strong> {{ $ultimaCita->nombre_servicio }}</p>
-            <p><strong>Veterinario:</strong> Dr(a). {{ $ultimaCita->vet_nombre }} {{ $ultimaCita->vet_apellidos }}</p>
-            <p><strong>Fecha y Hora:</strong> {{ \Carbon\Carbon::parse($ultimaCita->fecha_hora)->format('d/m/Y h:i A') }}</p>
-            <p><strong>Estado:</strong> {{ \App\Models\Cita::ESTADOS[$ultimaCita->estado] ?? ucfirst($ultimaCita->estado) }}</p>
+                @if ($ultimaCita)
+                    <dl class="resumen-cita">
+                        <div>
+                            <dt><i class="fa-solid fa-paw"></i> Paciente</dt>
+                            <dd>{{ $ultimaCita->mascota_nombre }} ({{ $ultimaCita->especie }})</dd>
+                        </div>
+                        @if ($ultimaCita->dueno_nombre)
+                            <div>
+                                <dt><i class="fa-regular fa-user"></i> Dueño</dt>
+                                <dd>{{ $ultimaCita->dueno_nombre }} {{ $ultimaCita->dueno_apellidos }}</dd>
+                            </div>
+                        @endif
+                        <div>
+                            <dt><i class="fa-solid fa-notes-medical"></i> Servicio</dt>
+                            <dd>{{ $ultimaCita->nombre_servicio }}</dd>
+                        </div>
+                        <div>
+                            <dt><i class="fa-solid fa-user-doctor"></i> Veterinario</dt>
+                            <dd>Dr(a). {{ $ultimaCita->vet_nombre }} {{ $ultimaCita->vet_apellidos }}</dd>
+                        </div>
+                        <div>
+                            <dt><i class="fa-regular fa-calendar"></i> Fecha y hora</dt>
+                            <dd>{{ \Carbon\Carbon::parse($ultimaCita->fecha_hora)->format('d/m/Y h:i A') }}</dd>
+                        </div>
+                        <div>
+                            <dt><i class="fa-regular fa-circle-dot"></i> Estado</dt>
+                            <dd><span class="insignia insignia-ambar">{{ \App\Models\Cita::ESTADOS[$ultimaCita->estado] ?? ucfirst($ultimaCita->estado) }}</span></dd>
+                        </div>
+                    </dl>
+                @endif
+
+                <div class="acciones-cita">
+                    <a href="{{ route('citas') }}" class="btn btn-primario">Ver mis citas</a>
+                    <a href="{{ route('home') }}" class="btn btn-secundario">Agendar otra cita</a>
+                    <a href="{{ route('agenda') }}" class="btn btn-secundario">Ir a la agenda</a>
+                </div>
+            </div>
         </div>
-    @endif
-
-    <div class="acciones-cita">
-        <a href="{{ route('citas') }}" class="btn-primary">Ver mis citas</a>
-        <a href="{{ route('home') }}" class="btn-secondary">Agendar otra cita</a>
-        <a href="{{ route('agenda') }}" class="btn-secondary">Ir a la agenda</a>
-    </div>
-</div>
     </main>
 </div>
 

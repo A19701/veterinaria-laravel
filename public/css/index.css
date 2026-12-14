@@ -1,206 +1,86 @@
-/* --- Estructura General y Layout --- */
-body {
-  margin: 0;
-  padding: 0;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  background-color: #f7f1f2;
-}
-
-.app-container {
-  display: flex;
-  height: 100vh;
-  overflow: hidden;
-}
-
-/* --- Barra Lateral (Sidebar) --- */
-.sidebar {
-  width: 260px;
-  background-color: #f7f1f2;
-  border-right: 1px solid #ead7d9;
-  display: flex;
-  flex-direction: column;
-  padding: 30px 20px;
-  box-sizing: border-box;
-}
-
-.sidebar-logo {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 40px;
-}
-
-.paw-icon-top {
-  font-size: 28px;
-  color: #8c4a53;
-}
-
-.sidebar-logo h2 {
-  font-size: 1.2rem;
-  color: #4a2c31;
-  margin: 0;
-}
-
-.sidebar-logo span {
-  font-size: 0.8rem;
-  color: #8c7377;
-}
-
-.sidebar-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.sidebar-nav .nav-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
-  text-decoration: none;
-  color: #666;
-  font-weight: 500;
-  border-radius: 8px;
-  transition: all 0.2s;
-}
-
-.sidebar-nav .nav-item:hover {
-  background-color: #ecdfe1;
-  color: #8c4a53;
-}
-
-.sidebar-nav .nav-item.active {
-  background-color: #ecdfe1;
-  color: #8c4a53;
-  font-weight: 600;
-}
-
-/* --- Contenido Principal --- */
-.main-content {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  background-color: #ffffff;
-  overflow-y: auto;
-  border-top-left-radius: 24px;
-  border-bottom-left-radius: 24px;
-  box-shadow: -5px 0 20px rgba(0,0,0,0.02);
-}
-
-.top-header {
-  padding: 20px 40px;
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  border-bottom: 1px solid #f0f0f0;
-}
-
-.user-profile {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #555;
-  font-weight: 500;
-  font-size: 0.95rem;
-}
-
-/* --- Contenedor del Formulario --- */
+/* --- Agendar cita --- */
 .form-container-wrapper {
-  padding: 40px 60px;
-  max-width: 950px;
-}
-
-.form-header h2 {
-  font-size: 1.6rem;
-  color: #333;
-  margin: 0 0 5px 0;
-}
-
-.form-header p {
-  color: #777;
-  font-size: 0.95rem;
-  margin: 0 0 30px 0;
+  max-width: 920px;
 }
 
 .cita-card {
-  background: #ffffff;
-  padding: 35px;
-  border-radius: 16px;
-  border: 1px solid #eee;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+  padding: 32px;
 }
 
-/* --- Grid de dos columnas para el Formulario --- */
+/* --- Formulario en dos columnas --- */
 .formulario-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 20px 25px;
+  gap: 20px 22px;
+}
+
+/* título de cada parte del formulario */
+.seccion-formulario {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--borde);
+}
+
+.seccion-formulario + .form-group {
+  margin-top: 2px;
+}
+
+.form-group + .seccion-formulario {
+  margin-top: 14px;
+}
+
+.seccion-numero {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--primario-oscuro);
+  background-color: var(--primario-suave);
+}
+
+.seccion-formulario h3 {
+  font-size: 0.98rem;
+}
+
+.seccion-formulario p {
+  font-size: 0.8rem;
+  color: var(--texto-3);
 }
 
 .form-group {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
 }
 
-.form-group label {
-  font-size: 0.9rem;
+.form-group > label {
+  font-size: 0.84rem;
   font-weight: 600;
-  color: #444;
+  color: var(--texto);
 }
 
 .form-group input,
 .form-group select {
-  padding: 12px 15px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  outline: none;
-  font-size: 0.95rem;
-  background-color: #fff;
-  color: #333;
-  box-sizing: border-box;
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: var(--radio-chico);
+  font-size: 0.92rem;
+  color: var(--texto);
+  background-color: var(--superficie);
 }
 
-.form-group input:focus,
-.form-group select:focus {
-  border-color: #8c4a53;
-}
-
-/* --- Botón de Acción a la derecha --- */
-.form-actions {
-  grid-column: 2 / 3;
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 10px;
-}
-
-.btn-submit {
-  background-color: #8c4a53;
-  color: white;
-  padding: 12px 32px;
-  border: none;
-  border-radius: 8px;
-  font-weight: 600;
-  cursor: pointer;
-  font-size: 1rem;
-  transition: background 0.2s;
-}
-
-.btn-submit:hover {
-  background-color: #723b43;
-}
-/* --- Mensajes de error del formulario --- */
-.alerta-error {
-  background-color: #fdecea;
-  color: #b3261e;
-  padding: 12px 16px;
-  border-radius: 10px;
-  margin-bottom: 18px;
-  font-size: 0.9rem;
-}
-
-.alerta-error p + p {
-  margin-top: 4px;
+.form-group input:hover,
+.form-group select:hover {
+  border-color: #bfcccb;
 }
 
 /* campos que ocupan las dos columnas */
@@ -209,15 +89,25 @@ body {
 }
 
 .aviso-agenda {
-  color: #8c7377;
-  font-size: 0.88rem;
+  grid-column: 1 / -1;
+  padding: 14px 16px;
+  border: 1px dashed var(--borde-fuerte);
+  border-radius: var(--radio-chico);
+  color: var(--texto-3);
+  font-size: 0.85rem;
+  text-align: center;
 }
 
 /* --- Tarjetas para elegir veterinario --- */
 .lista-veterinarios {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.opcion-veterinario,
+.opcion-hora {
+  position: relative;
 }
 
 .opcion-veterinario input,
@@ -233,267 +123,162 @@ body {
   gap: 2px;
   height: 100%;
   padding: 12px 14px;
-  border: 1px solid #ddd;
-  border-radius: 10px;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: var(--radio-chico);
+  background-color: var(--superficie);
   cursor: pointer;
-  transition: border-color 0.2s, background-color 0.2s;
 }
 
 .opcion-contenido strong {
-  color: #333;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
+  color: var(--texto);
 }
 
 .opcion-contenido small {
-  color: #8c7377;
   font-size: 0.78rem;
+  color: var(--texto-3);
 }
 
 .opcion-contenido em {
+  margin-top: 6px;
   font-style: normal;
-  font-size: 0.75rem;
-  color: #2e7d32;
-  margin-top: 4px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--verde);
 }
 
 .opcion-veterinario:hover .opcion-contenido {
-  border-color: #8c4a53;
+  border-color: var(--primario);
 }
 
 .opcion-veterinario input:checked + .opcion-contenido {
-  border-color: #8c4a53;
-  background-color: #f7eef0;
-  box-shadow: 0 0 0 2px #8c4a53 inset;
+  border-color: var(--primario);
+  background-color: var(--primario-tenue);
+  box-shadow: 0 0 0 1px var(--primario) inset;
 }
 
-/* doctor que no atiende ese día o que ya está lleno: en negro y sin poder elegirse */
+/* doctor que no atiende ese día o que ya está lleno: apagado y sin poder elegirse */
 .opcion-veterinario.saturado .opcion-contenido {
-  background-color: #2b1d20;
-  border-color: #2b1d20;
+  background-color: var(--fondo);
+  border-color: var(--borde);
+  border-style: dashed;
   cursor: not-allowed;
 }
 
 .opcion-veterinario.saturado .opcion-contenido strong,
 .opcion-veterinario.saturado .opcion-contenido small {
-  color: #d9cdd0;
+  color: var(--texto-3);
 }
 
 .opcion-veterinario.saturado .opcion-contenido em {
-  color: #ff9e9e;
+  color: var(--rojo);
+}
+
+.opcion-veterinario.saturado:hover .opcion-contenido {
+  border-color: var(--borde);
 }
 
 /* --- Horas --- */
 .lista-horas {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
   gap: 8px;
 }
 
 .opcion-hora span {
   display: block;
-  text-align: center;
   padding: 9px 0;
   border-radius: 8px;
-  font-size: 0.88rem;
+  text-align: center;
+  font-size: 0.86rem;
   font-weight: 600;
   cursor: pointer;
 }
 
 .opcion-hora.libre span,
 .cuadro.libre {
-  background-color: #e8f5e9;
-  color: #2e7d32;
-  border: 1px solid #c8e6c9;
+  background-color: var(--superficie);
+  color: var(--texto);
+  border: 1px solid var(--borde-fuerte);
 }
 
 .opcion-hora.libre:hover span {
-  border-color: #2e7d32;
+  border-color: var(--primario);
+  color: var(--primario);
 }
 
 .opcion-hora input:checked + span {
-  background-color: #8c4a53;
-  border-color: #8c4a53;
+  background-color: var(--primario);
+  border-color: var(--primario);
   color: #ffffff;
 }
 
 .opcion-hora.ocupada span,
 .cuadro.ocupada {
-  background-color: #2b1d20;
-  color: #8d7d80;
-  border: 1px solid #2b1d20;
+  background-color: var(--ambar-suave);
+  color: var(--ambar);
+  border: 1px solid var(--ambar-suave);
   text-decoration: line-through;
   cursor: not-allowed;
 }
 
 .opcion-hora.pasada span,
 .cuadro.pasada {
-  background-color: #f0f0f0;
-  color: #b5a9ab;
-  border: 1px solid #e5e5e5;
+  background-color: var(--fondo);
+  color: #b8c4c6;
+  border: 1px solid var(--fondo);
   cursor: not-allowed;
 }
 
 .leyenda-horas {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
+  margin-top: 4px;
   font-size: 0.75rem;
-  color: #8c7377;
+  color: var(--texto-3);
 }
 
 .cuadro {
   display: inline-block;
   width: 12px;
   height: 12px;
-  border-radius: 3px;
-  margin-left: 8px;
+  border-radius: 4px;
+  margin-left: 10px;
 }
 
-/*nuevo boton +usurio*/
-.top-header {
+.cuadro:first-child {
+  margin-left: 0;
+}
+
+/* --- Botones del final --- */
+.form-actions {
+  grid-column: 1 / -1;
   display: flex;
-  justify-content: flex-end; /* Alinea todo a la derecha */
-  align-items: center;
-  padding: 12px 22px;
-  border-bottom: 1px solid #f0f0f0;
-  background-color: #ffffff;
-}
-
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 20px; /* Espacio entre el botón y "Usuario" */
-}
-
-.btn-agregar-usuario {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background-color: #7c4d52; /* Tono vino a juego con "Agendar Cita"*/
-  color: #ffffff;
-  border: none;
-  border-radius: 9990px; /* Forma de píldora redondeada */
-  padding: 8px 18px;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 0.2s ease, transform 0.1s ease;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.btn-agregar-usuario:hover {
-  background-color: #663d42; /* Tono más oscuro al pasar el mouse */
-}
-
-.btn-agregar-usuario:active {
-  transform: scale(0.98);
-}
-/* --- Celular: menú abajo como en una app --- */
-@media (max-width: 860px) {
-
-  .app-container {
-    flex-direction: column;
-    height: auto;
-    min-height: 100vh;
-    overflow: visible;
-    padding-bottom: 70px;
-  }
-
-  /* El menú lateral se vuelve una barra arriba con el logo */
-  .sidebar {
-    width: 100%;
-    flex-direction: row;
-    align-items: center;
-    padding: 12px 16px;
-    border-right: none;
-    border-bottom: 1px solid #ead7d9;
-    position: sticky;
-    top: 0;
-    z-index: 40;
-  }
-
-  .sidebar-logo {
-    margin: 0;
-    gap: 10px;
-  }
-
-  .sidebar-logo h1,
-  .sidebar-logo h2 {
-    font-size: 1rem;
-    margin: 0;
-  }
-
-  .paw-icon-top {
-    font-size: 22px;
-  }
-
-  /* Y los botones del menú se van abajo */
-  .sidebar-nav {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    flex-direction: row;
-    justify-content: space-around;
-    gap: 0;
-    padding: 6px 4px;
-    background: #ffffff;
-    border-top: 1px solid #ead7d9;
-    z-index: 100;
-  }
-
-  .sidebar-nav .nav-item {
-    flex: 1;
-    flex-direction: column;
-    gap: 4px;
-    padding: 6px 2px;
-    font-size: 0.7rem;
-    text-align: center;
-  }
-
-  .sidebar-nav .nav-item i {
-    font-size: 1.15rem;
-  }
-
-  .main-content {
-    border-radius: 0;
-    overflow: visible;
-  }
-
-  .top-header {
-    padding: 10px 16px;
-  }
-
-  input,
-  select {
-    font-size: 16px;
-  }
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+  padding-top: 20px;
+  border-top: 1px solid var(--borde);
 }
 
 /* --- Celular: formulario en una sola columna --- */
 @media (max-width: 860px) {
-  .form-container-wrapper {
-    padding: 20px 16px;
-  }
-
-  .form-header h2 {
-    font-size: 1.35rem;
-  }
-
   .cita-card {
     padding: 20px 16px;
   }
 
   .formulario-grid {
     grid-template-columns: 1fr;
-    gap: 14px;
+    gap: 16px;
   }
 
   .form-actions {
-    grid-column: 1 / -1;
+    flex-direction: column-reverse;
   }
 
-  .btn-submit {
+  .form-actions .btn {
     width: 100%;
   }
 }

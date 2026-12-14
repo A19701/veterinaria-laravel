@@ -12,59 +12,29 @@
 <body>
 
 <div class="app-container">
-    <!-- Barra Lateral -->
-    <aside class="sidebar">
-        <div class="sidebar-logo">
-        <div class="paw-icon-top"><i class="fa-solid fa-paw"></i></div>
-            <div>
-                <h1>Healthy Pets</h1>
-                <span>Clínica Veterinaria</span>
-            </div>
-        </div>
-
-       <nav class="sidebar-nav">
-    <!-- Botón Inicio (Casita) -> Redirige al Inicio -->
-    <a href="{{ route('dashboard') }}" class="nav-item">
-        <i class="fa-solid fa-house"></i> <span>Inicio</span>
-    </a>
-
-    <!-- Botón Agendar cita (Calendario) -> Redirige al index -->
-    <a href="{{ route('home') }}" class="nav-item">
-        <i class="fa-regular fa-calendar-days"></i> <span>Agendar cita</span>
-    </a>
-
-    <!-- Botón Mis citas -> Redirige a la vista de citas -->
-    <a href="{{ route('citas') }}" class="nav-item active">
-        <i class="fa-solid fa-list-check"></i> <span>Mis citas</span>
-    </a>
-
-    <!-- Botón Agenda -> Se mantiene en la agenda -->
-    <a href="{{ route('agenda') }}" class="nav-item">
-        <i class="fa-solid fa-calendar-week"></i> <span>Agenda</span>
-    </a>
-
-      </nav>
-    </aside>
+    @include('partials.sidebar', ['activo' => 'citas'])
 
     <!-- Contenido Principal -->
     <main class="main-content">
-        <header class="top-header">
-            <div class="user-profile"><span>👤 Usuario</span></div>
+        <header class="encabezado-pagina">
+            <div>
+                <h1>Mis citas</h1>
+                <p>Mueve cada cita según cómo vaya: en espera, en proceso o terminada.</p>
+            </div>
+            <div class="encabezado-acciones">
+                <a href="{{ route('home') }}" class="btn btn-primario"><i class="fa-solid fa-plus"></i> Nueva cita</a>
+            </div>
         </header>
 
-        <div class="form-container-wrapper" style="padding: 40px;">
-        <h2>Mis Citas Registradas</h2>
-        <p>Mueve cada cita según cómo vaya: en espera, en proceso o terminada.</p>
-
         @if(session('success'))
-            <div style="background: #e6f4ea; color: #137333; padding: 12px; border-radius: 8px; margin-top: 12px;">
-                {{ session('success') }}
+            <div class="alerta alerta-exito">
+                <i class="fa-solid fa-circle-check"></i> <span>{{ session('success') }}</span>
             </div>
         @endif
 
         @if($errors->any())
-            <div style="background: #fdecea; color: #b3261e; padding: 12px; border-radius: 8px; margin-top: 12px;">
-                {{ $errors->first() }}
+            <div class="alerta alerta-error">
+                <i class="fa-solid fa-circle-exclamation"></i> <span>{{ $errors->first() }}</span>
             </div>
         @endif
 
@@ -88,7 +58,13 @@
 
                     @forelse($citasColumna as $cita)
                         <div class="cita-card">
-                            <h3>{{ $cita->mascota_nombre }} <small>({{ $cita->especie }})</small></h3>
+                            <div class="cita-card-encabezado">
+                                <span class="cita-mascota-icono"><i class="fa-solid fa-paw"></i></span>
+                                <div>
+                                    <h3>{{ $cita->mascota_nombre }}</h3>
+                                    <small>{{ ucfirst($cita->especie) }}</small>
+                                </div>
+                            </div>
                             <p><i class="fa-regular fa-calendar"></i> {{ \Carbon\Carbon::parse($cita->fecha_hora)->format('d/m/Y h:i A') }}</p>
                             <p><i class="fa-solid fa-notes-medical"></i> {{ $cita->nombre_servicio }}</p>
                             <p><i class="fa-solid fa-user-doctor"></i> {{ $cita->vet_nombre }} {{ $cita->vet_apellidos }}</p>
@@ -113,14 +89,12 @@
                             </div>
                         </div>
                     @empty
-                        <p class="columna-vacia">Sin citas aquí.</p>
+                        <p class="columna-vacia"><i class="fa-regular fa-folder-open"></i> Sin citas aquí</p>
                     @endforelse
                 </section>
             @endforeach
         </div>
-    </div>
     </main>
 </div>
 </body>
 </html>
-

@@ -11,85 +11,26 @@
 </head>
 <body>
   <div class="app-container">
-    <!-- Barra Lateral -->
-    <aside class="sidebar">
-      <div class="sidebar-logo">
-        <div class="paw-icon-top"><i class="fa-solid fa-paw"></i></div>
-        <div>
-          <h2>Healthy Pets</h2>
-          <span>Clínica Veterinaria</span>
-        </div>
-      </div>
-      <nav class="sidebar-nav">
-    <!-- Botón Inicio (Casita) -> Se mantiene en el inicio -->
-    <a href="{{ route('dashboard') }}" class="nav-item active">
-        <i class="fa-solid fa-house"></i> <span>Inicio</span>
-    </a>
-
-    <!-- Botón Agendar cita (Calendario) -> Redirige al index -->
-    <a href="{{ route('home') }}" class="nav-item">
-        <i class="fa-regular fa-calendar-days"></i> <span>Agendar cita</span>
-    </a>
-
-    <!-- Botón Mis citas -> Redirige a la vista de citas -->
-    <a href="{{ route('citas') }}" class="nav-item">
-        <i class="fa-solid fa-list-check"></i> <span>Mis citas</span>
-    </a>
-
-    <!-- Botón Agenda -> Redirige a la agenda -->
-    <a href="{{ route('agenda') }}" class="nav-item">
-        <i class="fa-solid fa-calendar-week"></i> <span>Agenda</span>
-    </a>
-      </nav>
-    </aside>
+    @include('partials.sidebar', ['activo' => 'inicio'])
 
     <!-- Contenido Principal -->
-    <main class="inicio-contenido">
+    <main class="main-content">
       <div class="inicio-panel">
 
         <!-- Encabezado -->
-        <header class="inicio-header">
+        <header class="encabezado-pagina">
           <div>
-            <h1>Un gran día para cuidar{{ $usuario ? ', ' . $usuario->nombre : '' }}.</h1>
+            <h1>Un gran día para cuidar{{ $usuario ? ', ' . $usuario->nombre : '' }}</h1>
             <p>Así va tu clínica hoy. Cada patita cuenta.</p>
           </div>
 
-          <div class="inicio-acciones">
+          <div class="encabezado-acciones">
             <span class="fecha-chip">
               <i class="fa-regular fa-calendar"></i> {{ ucfirst($ahora->translatedFormat('l, j \d\e F')) }}
             </span>
-
-            <a href="{{ route('nuevo.usuario') }}" class="btn-agregar-usuario">
-              <i class="fa-solid fa-user-plus"></i> Agregar usuario
+            <a href="{{ route('nuevo.usuario') }}" class="btn btn-primario">
+              <i class="fa-solid fa-user-plus"></i> Agregar veterinario
             </a>
-
-            <!-- Menú de usuario (cerrar sesión) -->
-            <div class="menu-usuario">
-              <button type="button" id="btn-usuario" class="circulo-usuario" title="Mi cuenta">
-                @if ($usuario)
-                  {{ mb_substr($usuario->nombre, 0, 1) }}{{ mb_substr($usuario->apellidos, 0, 1) }}
-                @else
-                  <i class="fa-solid fa-user"></i>
-                @endif
-              </button>
-
-              <div id="menu-usuario-opciones" class="menu-usuario-opciones">
-                <div class="menu-usuario-datos">
-                  @if ($usuario)
-                    <strong>{{ $usuario->nombre }} {{ $usuario->apellidos }}</strong>
-                    <span>{{ $usuario->email }}</span>
-                  @else
-                    <strong>Invitado</strong>
-                  @endif
-                </div>
-                <form action="{{ route('logout') }}" method="POST">
-                  @csrf
-                  <button type="submit" class="btn-cerrar-sesion">
-                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Cerrar sesión
-                  </button>
-                </form>
-              </div>
-            </div>
           </div>
         </header>
 
@@ -101,7 +42,7 @@
               <div class="tarjeta-numero">{{ str_pad($citasHoy, 2, '0', STR_PAD_LEFT) }} <small>citas</small></div>
               <span class="tarjeta-detalle">{{ $citasPorAtender }} por atender</span>
             </div>
-            <span class="tarjeta-icono icono-rosa"><i class="fa-regular fa-calendar-check"></i></span>
+            <span class="tarjeta-icono icono-primario"><i class="fa-regular fa-calendar-check"></i></span>
           </div>
 
           <div class="tarjeta-resumen">
@@ -120,7 +61,7 @@
                 @endif
               </span>
             </div>
-            <span class="tarjeta-icono icono-naranja"><i class="fa-regular fa-clock"></i></span>
+            <span class="tarjeta-icono icono-ambar"><i class="fa-regular fa-clock"></i></span>
           </div>
 
           <div class="tarjeta-resumen">
@@ -129,7 +70,7 @@
               <div class="tarjeta-numero">{{ str_pad(count($doctores), 2, '0', STR_PAD_LEFT) }} <small>doctores</small></div>
               <span class="tarjeta-detalle">Atienden este {{ $ahora->translatedFormat('l') }}</span>
             </div>
-            <span class="tarjeta-icono icono-morado"><i class="fa-solid fa-user-doctor"></i></span>
+            <span class="tarjeta-icono icono-indigo"><i class="fa-solid fa-user-doctor"></i></span>
           </div>
         </section>
 
@@ -156,6 +97,7 @@
           </div>
         </section>
 
+        <div class="inicio-columnas">
         <!-- Doctores de hoy -->
         <section class="doctores-hoy">
           <div class="doctores-encabezado">
@@ -163,7 +105,7 @@
               <h3>Doctores de hoy</h3>
               <p>Un gran equipo, un mismo corazón.</p>
             </div>
-            <span class="tarjeta-icono icono-rosa chico"><i class="fa-solid fa-stethoscope"></i></span>
+            <span class="tarjeta-icono icono-primario chico"><i class="fa-solid fa-stethoscope"></i></span>
           </div>
 
           <div class="doctores-lista">
@@ -273,6 +215,7 @@
             <p class="sin-doctores">No hay citas en espera.</p>
           @endforelse
         </section>
+        </div>
 
         <!-- Pie -->
         <footer class="inicio-pie">
@@ -284,24 +227,5 @@
     </main>
   </div>
 
-  <script>
-    // Abrir y cerrar el menú del usuario
-    const btnUsuario = document.getElementById('btn-usuario');
-    const menuUsuario = document.getElementById('menu-usuario-opciones');
-
-    if (btnUsuario) {
-      btnUsuario.addEventListener('click', (evento) => {
-        evento.stopPropagation();
-        menuUsuario.classList.toggle('abierto');
-      });
-
-      // si se da clic en otra parte de la pantalla se cierra
-      document.addEventListener('click', (evento) => {
-        if (!menuUsuario.contains(evento.target)) {
-          menuUsuario.classList.remove('abierto');
-        }
-      });
-    }
-  </script>
 </body>
 </html>

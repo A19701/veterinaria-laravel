@@ -1,222 +1,219 @@
-/* --- Contenedor Principal en Pantalla Completa --- */
-body {
-  margin: 0;
-  padding: 0;
-  background-color: #f7f1f2;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+/* --- Pantallas de entrada (login y registro) --- */
+body.auth-body {
+  min-height: 100vh;
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 100vh;
+  padding: 32px 20px;
 }
 
-.login-container {
-  display: flex;
-  width: 900px;
-  max-width: 95%;
-  background-color: #f7f1f2;
-  border-radius: 16px;
+.auth-wrapper {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 1000px;
+  max-width: 100%;
+  min-height: 600px;
+  background-color: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 24px;
   overflow: hidden;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--sombra-alta);
 }
 
-/* --- Lado Izquierdo --- */
-.login-brand {
-  flex: 1;
-  padding: 40px;
+/* --- Lado izquierdo: marca y logo --- */
+.auth-marca {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 44px;
+  overflow: hidden;
+  background-color: var(--primario);
+  color: #ffffff;
+}
+
+/* huellitas de adorno en el fondo */
+.auth-marca .huella {
+  position: absolute;
+  color: #ffffff;
+  opacity: 0.07;
+  pointer-events: none;
+}
+
+.auth-marca .huella-1 { top: -30px; left: -20px; font-size: 9rem; transform: rotate(-24deg); }
+.auth-marca .huella-2 { bottom: -40px; right: -30px; font-size: 11rem; transform: rotate(20deg); }
+.auth-marca .huella-3 { top: 40%; right: 12%; font-size: 3rem; transform: rotate(-10deg); }
+
+.auth-marca-contenido {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
   text-align: center;
+  max-width: 340px;
 }
 
-.paw-icon-top {
-  font-size: 28px;
-  color: #8c4a53;
-  margin-bottom: 8px;
-}
-
-.login-brand h1 {
-  font-size: 1.8rem;
-  color: #4a2c31;
-  margin: 0 0 5px 0;
-}
-
-.subtitulo-brand {
-  font-size: 0.95rem;
-  color: #8c7377;
-  margin-bottom: 25px;
-}
-
-.ilustracion-mascotas img.mi-imagen-login {
-  width: 160px;
-  height: auto;
-  object-fit: contain;
-}
-
-/* --- Lado Derecho (Tarjeta Blanca) --- */
-.login-card {
-  flex: 1.1;
+/* el logo va en un marco blanco; se muestra más chico que su tamaño real para que se vea nítido */
+.marco-logo {
+  padding: 6px;
+  margin-bottom: 30px;
   background-color: #ffffff;
-  padding: 45px 40px;
+  border-radius: 22px;
+  line-height: 0;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.18);
+}
+
+.marco-logo img {
+  display: block;
+  width: 260px;
+  max-width: 100%;
+  height: auto;
+  border-radius: 17px;
+}
+
+.auth-marca h1 {
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 10px;
+}
+
+.auth-marca p {
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: #cdeee8;
+}
+
+/* --- Lado derecho: formulario --- */
+.auth-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 52px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 360px;
+}
+
+.auth-encabezado {
+  margin-bottom: 26px;
+}
+
+.auth-encabezado .paw-icon-top {
+  margin-bottom: 18px;
+}
+
+.auth-card h2 {
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.auth-subtitle {
+  margin-top: 6px;
+  font-size: 0.9rem;
+  color: var(--texto-3);
+}
+
+.auth-form {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  border-radius: 0 16px 16px 0;
-}
-
-.login-card h2 {
-  font-size: 1.5rem;
-  color: #222;
-  margin-bottom: 20px;
-}
-
-/* --- Grupos de Inputs con Iconos --- */
-.input-icon-group {
-  position: relative;
-  margin-bottom: 15px;
+  gap: 16px;
 }
 
 .input-icon-group input {
-  width: 100%;
-  padding: 12px 15px 12px 40px;
-  border: 1px solid #ddd;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+/* botón del ojito para ver la contraseña */
+.toggle-password {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  border: none;
   border-radius: 8px;
-  outline: none;
-  box-sizing: border-box;
+  background: none;
+  color: var(--texto-3);
+  cursor: pointer;
+}
+
+.toggle-password:hover {
+  background-color: var(--fondo);
+  color: var(--texto);
+}
+
+.btn-bloque {
+  width: 100%;
+  padding: 13px 20px;
+  margin-top: 4px;
   font-size: 0.95rem;
 }
 
-.input-icon-group .icon {
-  position: absolute;
-  left: 15px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: #8c7377;
+.auth-footer {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--borde);
+  text-align: center;
+  font-size: 0.88rem;
+  color: var(--texto-3);
 }
 
-.input-icon-group .toggle-password {
-  position: absolute;
-  right: 15px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: #8c7377;
-  cursor: pointer;
-}
-
-/* --- Opciones de Recordar / Olvidé contraseña --- */
-.login-options {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.85rem;
-  color: #666;
-  margin-bottom: 20px;
-}
-
-.login-options label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-}
-
-.forgot-link {
-  color: #8c4a53;
-  text-decoration: none;
+.auth-footer a {
   font-weight: 600;
+  text-decoration: none;
 }
 
-.forgot-link:hover {
+.auth-footer a:hover {
   text-decoration: underline;
 }
 
-/* --- Botones --- */
-.btn-primary {
-  width: 100%;
-  padding: 12px;
-  background-color: #8c4a53;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  font-weight: 600;
-  cursor: pointer;
-  font-size: 1rem;
-  transition: background 0.2s;
-}
-
-.btn-primary:hover {
-  background-color: #723b43;
-}
-
-.divider {
-  border-bottom: 1px solid #eee;
-  margin: 20px 0;
-}
-
-.signup-text {
-  text-align: center;
-  font-size: 0.85rem;
-  color: #666;
-  margin-bottom: 8px;
-}
-
-.btn-secondary {
-  display: block;
-  width: 100%;
-  padding: 12px;
-  background-color: #ffffff;
-  color: #8c4a53;
-  border: 1px solid #8c4a53;
-  border-radius: 8px;
-  font-weight: 600;
-  text-align: center;
-  text-decoration: none;
-  box-sizing: border-box;
-  transition: background 0.2s;
-}
-
-.btn-secondary:hover {
-  background-color: #fcf8f8;
-}
 /* --- Celular: logo arriba y formulario abajo --- */
 @media (max-width: 860px) {
-  body {
+  body.auth-body {
     align-items: flex-start;
     padding: 16px;
-    box-sizing: border-box;
   }
 
-  .login-container {
-    flex-direction: column;
-    width: 100%;
-    max-width: 100%;
+  .auth-wrapper {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    border-radius: 20px;
   }
 
-  .login-brand {
-    padding: 24px 20px 16px;
-  }
-
-  .login-brand h1 {
-    font-size: 1.3rem;
-  }
-
-  .ilustracion-mascotas img.mi-imagen-login {
-    width: 110px;
-  }
-
-  .login-card {
+  .auth-marca {
     padding: 28px 20px;
-    border-radius: 0 0 16px 16px;
   }
 
-  .login-options {
-    flex-wrap: wrap;
-    gap: 10px;
+  .marco-logo {
+    margin-bottom: 16px;
+    border-radius: 18px;
   }
 
-  .input-icon-group input {
-    font-size: 16px;
+  .marco-logo img {
+    width: 180px;
+    border-radius: 13px;
+  }
+
+  .auth-marca h1 {
+    font-size: 1.2rem;
+    margin-bottom: 4px;
+  }
+
+  .auth-marca p {
+    display: none;
+  }
+
+  .auth-main {
+    padding: 28px 20px 32px;
+  }
+
+  .auth-encabezado .paw-icon-top {
+    display: none;
   }
 }

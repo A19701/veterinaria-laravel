@@ -12,65 +12,41 @@
 </head>
 <body>
   <div class="app-container">
-    <!-- Barra Lateral -->
-    <aside class="sidebar">
-      <div class="sidebar-logo">
-        <div class="paw-icon-top"><i class="fa-solid fa-paw"></i></div>
-        <div>
-          <h2>Healthy Pets</h2>
-          <span>Clínica Veterinaria</span>
-        </div>
-      </div>
-      <nav class="sidebar-nav">
-  
-    <!-- Botón Inicio (Casita) -> Redirige al Inicio -->
-    <a href="{{ route('dashboard') }}" class="nav-item">
-        <i class="fa-solid fa-house"></i> <span>Inicio</span>
-    </a>
-
-    <!-- Botón Agendar cita (Calendario) -> Redirige al index -->
-    <a href="{{ route('home') }}" class="nav-item active">
-        <i class="fa-regular fa-calendar-days"></i> <span>Agendar cita</span>
-    </a>
-
-    <!-- Botón Mis citas -> Redirige a la vista de citas -->
-    <a href="{{ route('citas') }}" class="nav-item">
-        <i class="fa-solid fa-list-check"></i> <span>Mis citas</span>
-    </a>
-
-    <!-- Botón Agenda -> Se mantiene en la agenda -->
-    <a href="{{ route('agenda') }}" class="nav-item">
-        <i class="fa-solid fa-calendar-week"></i> <span>Agenda</span>
-    </a>
-    </nav>
-    </aside>
-      
+    @include('partials.sidebar', ['activo' => 'agendar'])
 
     <!-- Contenido Principal -->
     <main class="main-content">
-    <header class="top-header">
-        <a href="{{ route('nuevo.usuario') }}" class="btn-agregar-usuario">
-            <i class="fa-solid fa-user-plus"></i> Agregar usuario
-        </a>
-    </header>
 
       <div class="form-container-wrapper">
-        <div class="form-header">
-          <h2>Agendar tu Cita</h2>
-          <p>Completa los datos para registrar una nueva cita</p>
-        </div>
+        <header class="encabezado-pagina">
+          <div>
+            <h1>Agendar cita</h1>
+            <p>Completa los datos para registrar una nueva cita.</p>
+          </div>
+        </header>
 
         @if ($errors->any())
-          <div class="alerta-error">
-            @foreach ($errors->all() as $mensaje)
-              <p><i class="fa-solid fa-circle-exclamation"></i> {{ $mensaje }}</p>
-            @endforeach
+          <div class="alerta alerta-error">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <div>
+              @foreach ($errors->all() as $mensaje)
+                <p>{{ $mensaje }}</p>
+              @endforeach
+            </div>
           </div>
         @endif
 
-        <div class="cita-card">
+        <div class="cita-card tarjeta">
           <form action="{{ route('citas.store') }}" method="POST" class="formulario-grid" id="form-cita">
             @csrf
+
+            <div class="seccion-formulario">
+              <span class="seccion-numero">1</span>
+              <div>
+                <h3>Paciente</h3>
+                <p>Datos del dueño y de la mascota.</p>
+              </div>
+            </div>
 
             <div class="form-group">
               <label for="dueno">Nombre del dueño</label>
@@ -108,6 +84,14 @@
                 <option value="Otra" {{ old('raza') == 'Otra' ? 'selected' : '' }}>Otra</option>
               </select>
             </div>
+            <div class="seccion-formulario">
+              <span class="seccion-numero">2</span>
+              <div>
+                <h3>Fecha y doctor</h3>
+                <p>Elige el día, el veterinario y una hora libre.</p>
+              </div>
+            </div>
+
             <div class="form-group">
               <label for="fecha">Fecha</label>
               <input type="date" id="fecha" name="fecha" value="{{ old('fecha') }}" min="{{ now()->toDateString() }}" required>
@@ -135,7 +119,8 @@
             </div>
 
             <div class="form-actions">
-              <button type="submit" class="btn-submit">Agendar Cita</button>
+              <a href="{{ route('dashboard') }}" class="btn btn-secundario">Cancelar</a>
+              <button type="submit" class="btn btn-primario btn-submit"><i class="fa-regular fa-calendar-check"></i> Agendar cita</button>
             </div>
           </form>
         </div>

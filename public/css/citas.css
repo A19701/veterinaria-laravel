@@ -1,268 +1,182 @@
-/* --- Contenedor general de la sección de citas --- */
-.citas-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 30px;
-  background-color: #f7f1f2;
-  min-height: 85vh;
-}
-
-/* --- Tarjeta Individual de Detalle de Cita --- */
-.cita-card-detalle {
-  background: #ffffff;
-  width: 100%;
-  max-width: 500px;
-  border-radius: 16px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
-  overflow: hidden;
-  margin-bottom: 25px;
-  border: 1px solid #eee;
-}
-
-/* --- Cabecera de la Tarjeta --- */
-.cita-header-bar {
-  background-color: #8c4a53; /* Color vino corporativo */
-  color: white;
-  padding: 15px 20px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-weight: 600;
-  font-size: 1.1rem;
-}
-
-/* --- Cuerpo de la Tarjeta --- */
-.cita-body {
-  padding: 25px;
-}
-
-.cita-info-top {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  margin-bottom: 25px;
-  border-bottom: 1px solid #f0f0f0;
-  padding-bottom: 20px;
-}
-
-.pet-avatar {
-  width: 70px;
-  height: 70px;
-  border-radius: 50%;
-  background-color: #e2d1d4;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 30px;
-  object-fit: cover;
-}
-
-.pet-main-info h3 {
-  margin: 0 0 5px 0;
-  color: #333;
-  font-size: 1.4rem;
-}
-
-.pet-main-info p {
-  margin: 0;
-  color: #777;
-  font-size: 0.9rem;
-}
-
-.badge-confirmada {
-  margin-left: auto;
-  background-color: #e8f5e9;
-  color: #4caf50;
-  padding: 6px 12px;
-  border-radius: 20px;
-  font-size: 0.85rem;
-  font-weight: 600;
-}
-
-/* --- Filas de Detalles --- */
-.cita-detail-row {
-  display: flex;
-  align-items: center;
-  margin-bottom: 12px;
-  font-size: 0.95rem;
-}
-
-.cita-detail-row span.label {
-  width: 130px;
-  color: #666;
-  font-weight: 500;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.cita-detail-row span.value {
-  color: #333;
-  font-weight: 600;
-}
-
-/* --- Botones de Acción (Editar / Cancelar) --- */
-.cita-actions {
-  display: flex;
-  gap: 15px;
-  margin-top: 25px;
-  padding-top: 20px;
-  border-top: 1px solid #f0f0f0;
-}
-
-.btn-accion {
-  flex: 1;
-  padding: 12px;
-  border-radius: 8px;
-  font-weight: 600;
-  cursor: pointer;
-  text-align: center;
-  text-decoration: none;
-  font-size: 0.95rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-
-.btn-editar {
-  background-color: #ffffff;
-  color: #333;
-  border: 1px solid #ccc;
-}
-
-.btn-editar:hover {
-  background-color: #f9f9f9;
-}
-
-.btn-cancelar {
-  background-color: #ffffff;
-  color: #d32f2f;
-  border: 1px solid #f5c6cb;
-}
-
-.btn-cancelar:hover {
-  background-color: #fff5f5;
-}
 /* --- Tablero de Mis citas: tres columnas --- */
 .tablero-citas {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-  margin-top: 20px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
   align-items: start;
+  max-width: 1240px;
 }
 
 .columna-citas {
-  background-color: #f7f1f2;
-  border-radius: 12px;
-  padding: 14px;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  min-height: 160px;
-  border-top: 4px solid #e65100;
+  min-height: 180px;
+  padding: 14px;
+  border-radius: var(--radio);
+  background-color: #eef2f2;
 }
-
-.columna-en_proceso { border-top-color: #2e7d32; }
-.columna-atendida   { border-top-color: #9e9e9e; }
 
 .columna-encabezado {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-weight: 700;
-  color: #4a2c31;
+  padding: 2px 4px 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--texto);
 }
 
+.columna-encabezado span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* puntito de color de cada columna */
+.columna-encabezado i {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+}
+
+.columna-programada .columna-encabezado i { background-color: var(--ambar-suave); color: var(--ambar); }
+.columna-en_proceso .columna-encabezado i { background-color: var(--verde-suave); color: var(--verde); }
+.columna-atendida .columna-encabezado i   { background-color: var(--superficie); color: var(--texto-3); }
+
 .columna-total {
-  background-color: #ffffff;
-  color: #8c4a53;
-  border-radius: 12px;
-  padding: 2px 10px;
-  font-size: 0.85rem;
+  min-width: 26px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background-color: var(--superficie);
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--texto-2);
 }
 
 .columna-vacia {
-  color: #8c7377;
-  font-size: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 26px 0;
+  border: 1px dashed var(--borde-fuerte);
+  border-radius: 12px;
   text-align: center;
-  padding: 20px 0;
+  font-size: 0.82rem;
+  color: var(--texto-3);
 }
 
+.columna-vacia i {
+  font-size: 1.2rem;
+}
+
+/* --- Tarjeta de cada cita --- */
 .tablero-citas .cita-card {
-  background-color: #ffffff;
+  padding: 14px;
+  background-color: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  box-shadow: var(--sombra);
+}
+
+.tablero-citas .cita-card:hover {
+  border-color: var(--borde-fuerte);
+}
+
+.cita-card-encabezado {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.cita-mascota-icono {
+  width: 34px;
+  height: 34px;
   border-radius: 10px;
-  padding: 12px 14px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 0.85rem;
+  color: var(--primario);
+  background-color: var(--primario-suave);
 }
 
-.tablero-citas .cita-card h3 {
-  font-size: 1rem;
-  color: #2b1d20;
-  margin-bottom: 6px;
+.cita-card-encabezado h3 {
+  font-size: 0.95rem;
 }
 
-.tablero-citas .cita-card h3 small {
-  font-weight: 400;
-  color: #8c7377;
+.cita-card-encabezado small {
+  font-size: 0.75rem;
+  color: var(--texto-3);
 }
 
 .tablero-citas .cita-card p {
-  font-size: 0.82rem;
-  color: #555;
-  margin: 3px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0;
+  font-size: 0.8rem;
+  color: var(--texto-2);
 }
 
 .tablero-citas .cita-card p i {
-  width: 16px;
-  color: #c98290;
+  width: 14px;
+  text-align: center;
+  color: var(--texto-3);
 }
 
 .columna-atendida .cita-card {
-  opacity: 0.75;
+  opacity: 0.7;
 }
 
+/* --- Botones para mover la cita --- */
 .cita-botones {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--borde);
 }
 
 .btn-estado,
-.tablero-citas .btn-cancelar {
-  padding: 6px 10px;
+.btn-cancelar {
+  padding: 6px 11px;
+  border: 1px solid transparent;
   border-radius: 8px;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 600;
   cursor: pointer;
-  border: 1px solid transparent;
 }
 
-.btn-en_proceso { background-color: #e8f5e9; color: #2e7d32; border-color: #c8e6c9; }
-.btn-atendida   { background-color: #8c4a53; color: #ffffff; }
-.btn-programada { background-color: #fff3e0; color: #e65100; border-color: #ffe0b2; }
+.btn-en_proceso { background-color: var(--primario); color: #ffffff; }
+.btn-en_proceso:hover { background-color: var(--primario-oscuro); }
 
-.btn-estado:hover {
-  filter: brightness(0.95);
+.btn-atendida { background-color: var(--verde); color: #ffffff; }
+.btn-atendida:hover { filter: brightness(0.92); }
+
+.btn-programada { background-color: var(--superficie); color: var(--texto-2); border-color: var(--borde-fuerte); }
+.btn-programada:hover { background-color: var(--fondo); }
+
+.btn-cancelar {
+  background: none;
+  color: var(--rojo);
+}
+
+.btn-cancelar:hover {
+  background-color: var(--rojo-suave);
 }
 
 /* --- Pantallas medianas: columnas de una en una --- */
 @media (max-width: 1100px) {
   .tablero-citas {
     grid-template-columns: 1fr;
-  }
-}
-
-/* --- Celular: lista de citas --- */
-@media (max-width: 860px) {
-  .form-container-wrapper {
-    padding: 20px 16px !important; /* la vista trae padding en línea */
-  }
-
-  #lista-citas h3 {
-    font-size: 1rem;
   }
 }
