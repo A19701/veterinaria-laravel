@@ -160,7 +160,9 @@ test('el comprobante muestra los datos de la cita', function () {
 test('el directorio de pacientes se puede buscar por dueño', function () {
     crearMascota('Rocky');
     $idPelusa = crearMascota('Pelusa');
-    DB::table('dueno_mascota')->where('id_mascota', $idPelusa)->update(['nombre' => 'Marco']);
+    DB::table('cliente')
+        ->where('id_cliente', DB::table('mascota_paciente')->where('id_mascota', $idPelusa)->value('id_cliente'))
+        ->update(['nombre' => 'Marco']);
 
     $mascotas = $this->get(route('pacientes', ['buscar' => 'marco']))->assertOk()->viewData('mascotas');
 

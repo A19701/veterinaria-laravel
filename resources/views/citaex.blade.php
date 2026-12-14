@@ -42,7 +42,10 @@
                         @if ($ultimaCita->dueno_nombre)
                             <div>
                                 <dt><i class="fa-regular fa-user"></i> Dueño</dt>
-                                <dd>{{ $ultimaCita->dueno_nombre }} {{ $ultimaCita->dueno_apellidos }}@if ($ultimaCita->dueno_telefono) · {{ $ultimaCita->dueno_telefono }}@endif</dd>
+                                <dd>
+                                    @if ($ultimaCita->id_cliente)<span class="cliente-id-chico">{{ \App\Models\Cliente::folio($ultimaCita->id_cliente) }}</span>@endif
+                                    {{ $ultimaCita->dueno_nombre }} {{ $ultimaCita->dueno_apellidos }}@if ($ultimaCita->dueno_telefono) · {{ $ultimaCita->dueno_telefono }}@endif
+                                </dd>
                             </div>
                         @endif
                         <div>

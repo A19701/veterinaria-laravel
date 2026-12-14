@@ -39,21 +39,15 @@ class Cita extends Model
     ];
 
     /**
-     * Citas con los datos de la mascota, su dueño, el servicio y el doctor, listas para mostrarse.
-     * Si una mascota tiene varios dueños se toma el primero, para no repetir la cita.
+     * Citas con los datos de la mascota, su cliente (dueño), el servicio y el doctor, listas para mostrarse.
      */
     public static function consultaDetallada(): Builder
     {
-        $primerDueno = DB::table('dueno_mascota')
-            ->selectRaw('id_mascota, MIN(id_dueno) as id_dueno')
-            ->groupBy('id_mascota');
-
         return DB::table('citas')
             ->join('mascota_paciente', 'citas.paciente', '=', 'mascota_paciente.id_mascota')
             ->join('servicio', 'citas.servicio', '=', 'servicio.id_servicio')
             ->join('veterinario', 'citas.veterinario_asignado', '=', 'veterinario.id_veterinario')
-            ->leftJoinSub($primerDueno, 'primer_dueno', 'primer_dueno.id_mascota', '=', 'mascota_paciente.id_mascota')
-            ->leftJoin('dueno_mascota', 'dueno_mascota.id_dueno', '=', 'primer_dueno.id_dueno')
+            ->leftJoin('cliente', 'cliente.id_cliente', '=', 'mascota_paciente.id_cliente')
             ->select(
                 'citas.id_cita',
                 'citas.fecha_hora',
@@ -63,9 +57,10 @@ class Cita extends Model
                 'mascota_paciente.nombre as mascota_nombre',
                 'mascota_paciente.especie',
                 'mascota_paciente.raza',
-                'dueno_mascota.nombre as dueno_nombre',
-                'dueno_mascota.apellidos as dueno_apellidos',
-                'dueno_mascota.telefono as dueno_telefono',
+                'cliente.id_cliente',
+                'cliente.nombre as dueno_nombre',
+                'cliente.apellidos as dueno_apellidos',
+                'cliente.telefono as dueno_telefono',
                 'servicio.nombre_servicio',
                 'veterinario.nombre as vet_nombre',
                 'veterinario.apellidos as vet_apellidos'
@@ -83,7 +78,9 @@ class Cita extends Model
 
         return $saludo.'le recordamos la cita de '.$cita->mascota_nombre.' en Healthy Pets '.$cuando
             .' a las '.$fecha->format('H:i').' ('.$cita->nombre_servicio.') con Dr(a). '
-            .$cita->vet_nombre.' '.$cita->vet_apellidos.'. ¡Los esperamos!';
+            .$cita->vet_nombre.' '.$cita->vet_apellidos.'.'
+            .(! empty($cita->id_cliente) ? ' Su ID de cliente es '.Cliente::folio((int) $cita->id_cliente).'.' : '')
+            .' ¡Los esperamos!';
     }
 
     public function veterinario()

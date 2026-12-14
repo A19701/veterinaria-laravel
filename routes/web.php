@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CitaController;
+use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\PacienteController;
 use App\Http\Controllers\ReporteController;
 use App\Http\Controllers\VeterinarioController;
@@ -214,6 +215,9 @@ Route::middleware('sesion')->group(function () {
 
     // comprobante de la cita para imprimir o guardar en PDF
     Route::get('/citas/{id}/comprobante', [CitaController::class, 'comprobante'])->whereNumber('id')->name('citas.comprobante');
+
+    // buscar clientes por ID (HP-0001), teléfono, dueño o mascota (lo usa el formulario de agendar)
+    Route::get('/clientes/buscar', [ClienteController::class, 'buscar'])->name('clientes.buscar');
 
     // 8. PACIENTES Y EXPEDIENTE (pacientes/index.blade.php y pacientes/show.blade.php)
     Route::get('/pacientes', [PacienteController::class, 'index'])->name('pacientes');

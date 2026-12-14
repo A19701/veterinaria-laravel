@@ -171,3 +171,9 @@
     print-color-adjust: exact;
   }
 }
+
+.comprobante-id {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-weight: 700;
+  color: var(--primario-oscuro) !important;
+}

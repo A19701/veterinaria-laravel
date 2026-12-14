@@ -482,3 +482,36 @@
     flex-wrap: wrap;
   }
 }
+
+/* --- Otras mascotas del mismo cliente --- */
+.otras-mascotas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-size: 0.85rem;
+  color: var(--texto-3);
+}
+
+.otra-mascota {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--borde);
+  background-color: var(--superficie);
+  font-weight: 600;
+  color: var(--texto);
+  text-decoration: none;
+}
+
+.otra-mascota:hover {
+  border-color: var(--primario);
+  color: var(--primario);
+}
+
+.otra-mascota i {
+  color: var(--primario);
+}

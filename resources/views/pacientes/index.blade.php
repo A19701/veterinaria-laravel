@@ -32,7 +32,7 @@
       <!-- Totales -->
       <section class="pacientes-totales">
         <div class="total-chip"><i class="fa-solid fa-paw"></i> <b>{{ $totales['mascotas'] }}</b> mascotas</div>
-        <div class="total-chip"><i class="fa-regular fa-user"></i> <b>{{ $totales['duenos'] }}</b> dueños</div>
+        <div class="total-chip"><i class="fa-regular fa-user"></i> <b>{{ $totales['clientes'] }}</b> clientes</div>
         <div class="total-chip {{ $totales['vacunas'] > 0 ? 'chip-aviso' : '' }}">
           <i class="fa-solid fa-syringe"></i> <b>{{ $totales['vacunas'] }}</b> vacunas por aplicar
         </div>
@@ -44,7 +44,7 @@
           <form method="GET" action="{{ route('pacientes') }}" class="barra-filtros tarjeta">
             <div class="input-icon-group filtro-buscar">
               <i class="fa-solid fa-magnifying-glass"></i>
-              <input type="search" name="buscar" value="{{ $buscar }}" placeholder="Buscar por mascota, raza, dueño o teléfono" aria-label="Buscar paciente">
+              <input type="search" name="buscar" value="{{ $buscar }}" placeholder="Buscar por ID de cliente (HP-0001), mascota, raza, dueño o teléfono" aria-label="Buscar paciente">
             </div>
             <button type="submit" class="btn btn-primario">Buscar</button>
             @if ($buscar !== '')
@@ -63,6 +63,9 @@
                   <strong>{{ $mascota->nombre }}</strong>
                   <small>{{ ucfirst($mascota->especie) }}{{ $mascota->raza ? ' · '.$mascota->raza : '' }}</small>
                   <span class="paciente-dueno">
+                    @if ($mascota->id_cliente)
+                      <span class="cliente-id-chico">{{ \App\Models\Cliente::folio($mascota->id_cliente) }}</span>
+                    @endif
                     <i class="fa-regular fa-user"></i>
                     {{ trim(($mascota->dueno_nombre ?? '').' '.($mascota->dueno_apellidos ?? '')) ?: 'Sin dueño registrado' }}
                     @if ($mascota->dueno_telefono)

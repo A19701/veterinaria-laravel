@@ -356,3 +356,197 @@
 .aviso-registrado i {
   color: var(--primario);
 }
+
+/* --- Buscar cliente (ID, teléfono o nombre) --- */
+#paso-buscar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.buscador-cliente {
+  width: 100%;
+}
+
+.resultados-clientes {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.resultado-cliente {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  background-color: var(--superficie);
+  text-align: left;
+  cursor: pointer;
+}
+
+.resultado-cliente:hover,
+.resultado-cliente:focus-visible {
+  border-color: var(--primario);
+  background-color: var(--primario-tenue);
+}
+
+.resultado-datos {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.resultado-datos strong {
+  color: var(--texto);
+  font-size: 0.9rem;
+}
+
+.resultado-datos small {
+  color: var(--texto-3);
+  font-size: 0.78rem;
+}
+
+.resultado-elegir {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--primario);
+}
+
+/* ID del cliente, ej. HP-0001 */
+.cliente-id {
+  flex-shrink: 0;
+  padding: 4px 9px;
+  border-radius: 7px;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: var(--primario-oscuro);
+  background-color: var(--primario-suave);
+}
+
+.cliente-elegido {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background-color: var(--primario-tenue);
+  border: 1px solid var(--primario-suave);
+}
+
+.cliente-elegido > div {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.cliente-elegido strong {
+  color: var(--texto);
+}
+
+.cliente-elegido small {
+  font-size: 0.8rem;
+  color: var(--texto-2);
+}
+
+.etiqueta-mascotas {
+  margin: 14px 0 8px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--texto);
+}
+
+.lista-mascotas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 8px;
+}
+
+.opcion-mascota {
+  position: relative;
+  cursor: pointer;
+}
+
+.opcion-mascota input {
+  position: absolute;
+  opacity: 0;
+}
+
+.opcion-mascota span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  height: 100%;
+  padding: 11px 12px;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: 10px;
+  font-size: 0.86rem;
+}
+
+.opcion-mascota span i {
+  color: var(--primario);
+}
+
+.opcion-mascota strong {
+  color: var(--texto);
+}
+
+.opcion-mascota small {
+  width: 100%;
+  font-size: 0.75rem;
+  color: var(--texto-3);
+}
+
+.opcion-mascota.nueva span {
+  border-style: dashed;
+}
+
+.opcion-mascota input:checked + span {
+  border-color: var(--primario);
+  background-color: var(--primario-tenue);
+  box-shadow: 0 0 0 3px rgba(15, 139, 126, 0.12);
+}
+
+.opcion-mascota input:focus-visible + span {
+  outline: 2px solid var(--primario);
+}
+
+fieldset.sin-borde {
+  border: none;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+fieldset.sin-borde[hidden] {
+  display: none;
+}
+
+.aviso-duplicado {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background-color: var(--ambar-suave);
+  color: var(--ambar);
+  font-size: 0.85rem;
+}
+
+.aviso-duplicado span {
+  flex: 1;
+}
+
+[hidden] {
+  display: none !important;
+}

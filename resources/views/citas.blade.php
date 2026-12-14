@@ -36,7 +36,7 @@
         <form method="GET" action="{{ route('citas') }}" class="barra-filtros tarjeta">
             <div class="input-icon-group filtro-buscar">
                 <i class="fa-solid fa-magnifying-glass"></i>
-                <input type="search" name="buscar" value="{{ $filtros['buscar'] ?? '' }}" placeholder="Buscar por mascota, dueño o doctor" aria-label="Buscar">
+                <input type="search" name="buscar" value="{{ $filtros['buscar'] ?? '' }}" placeholder="Buscar por ID de cliente (HP-0001), mascota, dueño, teléfono o doctor" aria-label="Buscar">
             </div>
             <select name="veterinario" aria-label="Doctor">
                 <option value="">Todos los doctores</option>
@@ -78,6 +78,9 @@
                                 <div>
                                     <h3><a href="{{ route('pacientes.show', $cita->id_mascota) }}" class="enlace-expediente" title="Ver expediente">{{ $cita->mascota_nombre }}</a></h3>
                                     <small>{{ ucfirst($cita->especie) }}@if($cita->dueno_nombre) · {{ $cita->dueno_nombre }} {{ $cita->dueno_apellidos }}@endif</small>
+                                    @if($cita->id_cliente)
+                                        <span class="cliente-id-chico">{{ \App\Models\Cliente::folio($cita->id_cliente) }}</span>
+                                    @endif
                                 </div>
                                 <span class="cita-numero">#{{ $cita->id_cita }}</span>
                             </div>

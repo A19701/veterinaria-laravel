@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Cita;
+use App\Models\Cliente;
 use App\Models\DuenoMascota;
 use App\Models\Vacuna;
 use Carbon\Carbon;
@@ -10,6 +11,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class PacienteController extends Controller
@@ -22,38 +24,37 @@ class PacienteController extends Controller
     {
         $buscar = trim((string) $request->query('buscar', ''));
 
-        $primerDueno = DB::table('dueno_mascota')
-            ->selectRaw('id_mascota, MIN(id_dueno) as id_dueno')
-            ->groupBy('id_mascota');
-
         $citasPorMascota = DB::table('citas')
             ->selectRaw('paciente, COUNT(*) as total_citas, MAX(fecha_hora) as ultima_cita')
             ->where('estado', '!=', 'cancelada')
             ->groupBy('paciente');
 
         $consulta = DB::table('mascota_paciente')
-            ->leftJoinSub($primerDueno, 'primer_dueno', 'primer_dueno.id_mascota', '=', 'mascota_paciente.id_mascota')
-            ->leftJoin('dueno_mascota', 'dueno_mascota.id_dueno', '=', 'primer_dueno.id_dueno')
+            ->leftJoin('cliente', 'cliente.id_cliente', '=', 'mascota_paciente.id_cliente')
             ->leftJoinSub($citasPorMascota, 'resumen_citas', 'resumen_citas.paciente', '=', 'mascota_paciente.id_mascota')
             ->select(
                 'mascota_paciente.*',
-                'dueno_mascota.nombre as dueno_nombre',
-                'dueno_mascota.apellidos as dueno_apellidos',
-                'dueno_mascota.telefono as dueno_telefono',
+                'cliente.nombre as dueno_nombre',
+                'cliente.apellidos as dueno_apellidos',
+                'cliente.telefono as dueno_telefono',
                 'resumen_citas.total_citas',
                 'resumen_citas.ultima_cita'
             );
 
-        if ($buscar !== '') {
+        $idClienteBuscado = $buscar !== '' ? Cliente::idDesdeFolio($buscar) : null;
+
+        if ($idClienteBuscado) {
+            $consulta->where('mascota_paciente.id_cliente', $idClienteBuscado);
+        } elseif ($buscar !== '') {
             $texto = '%'.mb_strtolower($buscar).'%';
             $consulta->where(function ($busqueda) use ($texto) {
-                foreach (['mascota_paciente.nombre', 'mascota_paciente.raza', 'dueno_mascota.nombre', 'dueno_mascota.apellidos', 'dueno_mascota.telefono'] as $columna) {
+                foreach (['mascota_paciente.nombre', 'mascota_paciente.raza', 'cliente.nombre', 'cliente.apellidos', 'cliente.telefono'] as $columna) {
                     $busqueda->orWhereRaw('LOWER('.$columna.') LIKE ?', [$texto]);
                 }
             });
         }
 
-        $mascotas = $consulta->orderBy('mascota_paciente.nombre')->paginate(24)->withQueryString();
+        $mascotas = $consulta->orderBy('mascota_paciente.nombre')->orderBy('mascota_paciente.id_mascota')->paginate(24)->withQueryString();
 
         // vacunas vencidas o que tocan en los próximos días (la más reciente de cada tipo por mascota)
         $vacunasPorVencer = $this->vacunasPendientes()
@@ -63,7 +64,7 @@ class PacienteController extends Controller
 
         $totales = [
             'mascotas' => DB::table('mascota_paciente')->count(),
-            'duenos' => DB::table('dueno_mascota')->count(),
+            'clientes' => DB::table('cliente')->count(),
             'vacunas' => $vacunasPorVencer->count(),
         ];
 
@@ -82,7 +83,12 @@ class PacienteController extends Controller
             return redirect()->route('pacientes')->withErrors(['paciente' => 'Ese paciente ya no existe.']);
         }
 
-        $dueno = DB::table('dueno_mascota')->where('id_mascota', $id)->orderBy('id_dueno')->first();
+        $dueno = $mascota->id_cliente ? DB::table('cliente')->where('id_cliente', $mascota->id_cliente)->first() : null;
+
+        // las demás mascotas del mismo cliente
+        $otrasMascotas = $dueno
+            ? DB::table('mascota_paciente')->where('id_cliente', $dueno->id_cliente)->where('id_mascota', '!=', $id)->orderBy('nombre')->get()
+            : collect();
 
         $citas = Cita::consultaDetallada()
             ->where('citas.paciente', $id)
@@ -116,7 +122,7 @@ class PacienteController extends Controller
 
         $edad = $mascota->fecha_nacimiento ? $this->textoEdad(Carbon::parse($mascota->fecha_nacimiento)) : null;
 
-        return view('pacientes.show', compact('mascota', 'dueno', 'citas', 'notas', 'vacunas', 'edad'));
+        return view('pacientes.show', compact('mascota', 'dueno', 'otrasMascotas', 'citas', 'notas', 'vacunas', 'edad'));
     }
 
     /**
@@ -125,7 +131,8 @@ class PacienteController extends Controller
      */
     public function update(Request $request, int $id): RedirectResponse
     {
-        abort_unless(DB::table('mascota_paciente')->where('id_mascota', $id)->exists(), 404);
+        $mascota = DB::table('mascota_paciente')->where('id_mascota', $id)->first();
+        abort_unless($mascota, 404);
 
         $data = $request->validate([
             'nombre' => ['required', 'string', 'max:255'],
@@ -135,13 +142,17 @@ class PacienteController extends Controller
             'peso' => ['nullable', 'numeric', 'min:0', 'max:999'],
             'dueno_nombre' => ['nullable', 'string', 'max:255'],
             'dueno_apellidos' => ['nullable', 'string', 'max:255'],
-            'telefono' => ['nullable', 'digits:10'],
+            'telefono' => [
+                'nullable', 'digits:10',
+                Rule::unique('cliente', 'telefono')->ignore($mascota->id_cliente, 'id_cliente'),
+            ],
         ], [
             'telefono.digits' => 'El teléfono debe tener 10 dígitos (solo números).',
+            'telefono.unique' => 'Ese teléfono ya es de otro cliente. Búscalo en Pacientes para revisar.',
             'fecha_nacimiento.before_or_equal' => 'La fecha de nacimiento no puede ser en el futuro.',
         ]);
 
-        DB::transaction(function () use ($id, $data) {
+        DB::transaction(function () use ($id, $mascota, $data) {
             DB::table('mascota_paciente')->where('id_mascota', $id)->update([
                 'nombre' => $data['nombre'],
                 'especie' => $data['especie'],
@@ -150,18 +161,27 @@ class PacienteController extends Controller
                 'peso' => $data['peso'] ?? null,
             ]);
 
-            $datosDueno = [
-                'nombre' => $data['dueno_nombre'] ?? '',
-                'apellidos' => $data['dueno_apellidos'] ?? '',
+            $datosCliente = [
+                'nombre' => trim($data['dueno_nombre'] ?? ''),
+                'apellidos' => trim($data['dueno_apellidos'] ?? ''),
                 'telefono' => $data['telefono'] ?? null,
             ];
 
-            $dueno = DB::table('dueno_mascota')->where('id_mascota', $id)->orderBy('id_dueno')->first();
+            if ($mascota->id_cliente) {
+                DB::table('cliente')->where('id_cliente', $mascota->id_cliente)->update($datosCliente);
+                $idsMascotas = DB::table('mascota_paciente')->where('id_cliente', $mascota->id_cliente)->pluck('id_mascota');
+            } elseif ($datosCliente['nombre'] !== '') {
+                $idCliente = DB::table('cliente')->insertGetId($datosCliente, 'id_cliente');
+                DB::table('mascota_paciente')->where('id_mascota', $id)->update(['id_cliente' => $idCliente]);
+                $idsMascotas = collect([$id]);
+            } else {
+                return;
+            }
 
-            if ($dueno) {
-                DB::table('dueno_mascota')->where('id_dueno', $dueno->id_dueno)->update($datosDueno);
-            } elseif ($datosDueno['nombre'] !== '') {
-                DB::table('dueno_mascota')->insert($datosDueno + ['id_mascota' => $id]);
+            // la tabla original dueno_mascota se mantiene igual que el cliente
+            DB::table('dueno_mascota')->whereIn('id_mascota', $idsMascotas)->update($datosCliente);
+            if (! DB::table('dueno_mascota')->where('id_mascota', $id)->exists()) {
+                DB::table('dueno_mascota')->insert($datosCliente + ['id_mascota' => $id]);
             }
         });
 
@@ -246,19 +266,17 @@ class PacienteController extends Controller
         return DB::table('vacuna')
             ->joinSub($ultimas, 'ultimas', 'ultimas.id_vacuna', '=', 'vacuna.id_vacuna')
             ->join('mascota_paciente', 'mascota_paciente.id_mascota', '=', 'vacuna.id_mascota')
-            ->leftJoin('dueno_mascota', 'dueno_mascota.id_mascota', '=', 'vacuna.id_mascota')
+            ->leftJoin('cliente', 'cliente.id_cliente', '=', 'mascota_paciente.id_cliente')
             ->select(
                 'vacuna.*',
                 'mascota_paciente.nombre as mascota_nombre',
-                'dueno_mascota.nombre as dueno_nombre',
-                'dueno_mascota.telefono as dueno_telefono'
+                'cliente.nombre as dueno_nombre',
+                'cliente.telefono as dueno_telefono'
             )
             ->whereNotNull('vacuna.proxima_dosis')
             ->where('vacuna.proxima_dosis', '<=', $limite)
             ->orderBy('vacuna.proxima_dosis')
             ->get()
-            ->unique('id_vacuna')
-            ->values()
             ->each(fn ($vacuna) => $vacuna->estado_dosis = Vacuna::estadoDosis($vacuna->proxima_dosis));
     }
 

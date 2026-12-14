@@ -98,12 +98,20 @@ function datosCita(int $idVeterinario, string $fecha, string $hora): array
 }
 
 /**
- * Crea una mascota con su dueño y regresa el id de la mascota.
+ * Crea una mascota dentro de un cliente (nuevo, o el que se indique) y regresa el id de la mascota.
  */
-function crearMascota(string $nombre = 'Firulais', ?string $telefono = '5512345678'): int
+function crearMascota(string $nombre = 'Firulais', ?string $telefono = '5512345678', ?int $idCliente = null): int
 {
-    $idMascota = DB::table('mascota_paciente')->insertGetId(['nombre' => $nombre, 'especie' => 'Perro', 'raza' => 'Mestizo'], 'id_mascota');
-    DB::table('dueno_mascota')->insert(['nombre' => 'Laura', 'apellidos' => 'Pérez', 'telefono' => $telefono, 'id_mascota' => $idMascota]);
+    // el teléfono no se repite entre clientes: si ya lo tiene otro, se usa uno distinto
+    if ($telefono && DB::table('cliente')->where('telefono', $telefono)->exists()) {
+        $telefono = '55'.fake()->unique()->numerify('########');
+    }
+
+    $idCliente ??= DB::table('cliente')->insertGetId(['nombre' => 'Laura', 'apellidos' => 'Pérez', 'telefono' => $telefono], 'id_cliente');
+    $cliente = DB::table('cliente')->where('id_cliente', $idCliente)->first();
+
+    $idMascota = DB::table('mascota_paciente')->insertGetId(['nombre' => $nombre, 'especie' => 'Perro', 'raza' => 'Mestizo', 'id_cliente' => $idCliente], 'id_mascota');
+    DB::table('dueno_mascota')->insert(['nombre' => $cliente->nombre, 'apellidos' => $cliente->apellidos, 'telefono' => $cliente->telefono, 'id_mascota' => $idMascota]);
 
     return $idMascota;
 }

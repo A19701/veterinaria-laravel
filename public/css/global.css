@@ -953,3 +953,23 @@ textarea:focus {
     max-width: none;
   }
 }
+
+/* --- ID de cliente pequeño (HP-0001) en listas y tarjetas --- */
+.cliente-id-chico {
+  display: inline-block;
+  padding: 1px 7px;
+  margin-right: 4px;
+  border-radius: 6px;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--primario-oscuro);
+  background-color: var(--primario-suave);
+  text-decoration: none;
+  vertical-align: middle;
+}
+
+a.cliente-id-chico:hover {
+  background-color: var(--primario);
+  color: #ffffff;
+}

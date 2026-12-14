@@ -56,6 +56,14 @@
         <dd>{{ ucfirst($cita->especie) }}{{ $cita->raza ? ' · '.$cita->raza : '' }}</dd>
       </div>
       <div>
+        <dt>ID de cliente</dt>
+        <dd class="comprobante-id">{{ \App\Models\Cliente::folio($cita->id_cliente) ?? 'Sin registrar' }}</dd>
+      </div>
+      <div>
+        <dt>Mascota (expediente)</dt>
+        <dd>#{{ str_pad($cita->id_mascota, 4, '0', STR_PAD_LEFT) }}</dd>
+      </div>
+      <div>
         <dt>Dueño</dt>
         <dd>{{ trim(($cita->dueno_nombre ?? '').' '.($cita->dueno_apellidos ?? '')) ?: 'Sin registrar' }}</dd>
       </div>
@@ -78,6 +86,7 @@
       <ul>
         <li>Llega 10 minutos antes de tu cita.</li>
         <li>Trae la cartilla de vacunación de tu mascota.</li>
+        <li>Guarda tu ID de cliente: con él te encontramos más rápido la próxima vez.</li>
         <li>Si no puedes asistir, avísanos para darle el espacio a otro paciente.</li>
       </ul>
     </section>

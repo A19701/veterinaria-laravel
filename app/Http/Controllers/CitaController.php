@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Cita;
+use App\Models\Cliente;
 use App\Models\DuenoMascota;
 use App\Models\Veterinario;
 use Carbon\Carbon;
@@ -60,27 +61,24 @@ class CitaController extends Controller
     }
 
     /**
-     * GET /index (formulario de agendar). Con ?mascota=ID se agenda para una mascota que ya vino antes.
+     * GET /index (formulario de agendar).
+     * Con ?mascota=ID llega ya elegido el cliente y su mascota (botón "Agendar cita" del expediente).
      */
     public function create(Request $request): View
     {
-        $mascotaRegistrada = null;
+        $idMascotaInicial = $request->old('id_mascota') ?? $request->query('mascota');
+        $idClienteInicial = $request->old('id_cliente');
 
-        if ($request->filled('mascota')) {
-            $mascotaRegistrada = DB::table('mascota_paciente')
-                ->leftJoin('dueno_mascota', 'dueno_mascota.id_mascota', '=', 'mascota_paciente.id_mascota')
-                ->select(
-                    'mascota_paciente.*',
-                    'dueno_mascota.nombre as dueno_nombre',
-                    'dueno_mascota.apellidos as dueno_apellidos',
-                    'dueno_mascota.telefono as dueno_telefono'
-                )
-                ->where('mascota_paciente.id_mascota', $request->integer('mascota'))
-                ->orderBy('dueno_mascota.id_dueno')
-                ->first();
+        if (! $idClienteInicial && $idMascotaInicial) {
+            $idClienteInicial = DB::table('mascota_paciente')->where('id_mascota', (int) $idMascotaInicial)->value('id_cliente');
         }
 
-        return view('index', compact('mascotaRegistrada'));
+        $clienteInicial = $idClienteInicial ? Cliente::paraMostrar((int) $idClienteInicial) : null;
+
+        return view('index', [
+            'clienteInicial' => $clienteInicial,
+            'mascotaInicial' => $clienteInicial && $idMascotaInicial ? (int) $idMascotaInicial : null,
+        ]);
     }
 
     /**
@@ -140,10 +138,14 @@ class CitaController extends Controller
 
         $consulta = Cita::consultaDetallada()->where('citas.estado', '!=', 'cancelada');
 
-        if (! empty($filtros['buscar'])) {
+        $idClienteBuscado = ! empty($filtros['buscar']) ? Cliente::idDesdeFolio($filtros['buscar']) : null;
+
+        if ($idClienteBuscado) {
+            $consulta->where('cliente.id_cliente', $idClienteBuscado);
+        } elseif (! empty($filtros['buscar'])) {
             $texto = '%'.mb_strtolower(trim($filtros['buscar'])).'%';
             $consulta->where(function ($busqueda) use ($texto) {
-                foreach (['mascota_paciente.nombre', 'dueno_mascota.nombre', 'dueno_mascota.apellidos', 'veterinario.nombre', 'veterinario.apellidos'] as $columna) {
+                foreach (['mascota_paciente.nombre', 'cliente.nombre', 'cliente.apellidos', 'cliente.telefono', 'veterinario.nombre', 'veterinario.apellidos'] as $columna) {
                     $busqueda->orWhereRaw('LOWER('.$columna.') LIKE ?', [$texto]);
                 }
             });
@@ -295,10 +297,12 @@ class CitaController extends Controller
      */
     public function agendar(Request $request): RedirectResponse
     {
-        // si viene id_mascota es un paciente que ya vino antes y no se vuelve a capturar
+        // id_mascota: mascota que ya vino; id_cliente: cliente que ya existe (con una mascota nueva);
+        // sin ninguno de los dos es un cliente nuevo
         $data = $request->validate([
             'id_mascota' => ['nullable', 'integer', 'exists:mascota_paciente,id_mascota'],
-            'dueno' => ['required_without:id_mascota', 'nullable', 'string', 'max:255'],
+            'id_cliente' => ['nullable', 'integer', 'exists:cliente,id_cliente'],
+            'dueno' => ['required_without_all:id_mascota,id_cliente', 'nullable', 'string', 'max:255'],
             'telefono' => ['nullable', 'digits:10'],
             'motivo' => ['required', Rule::in(array_keys(self::MOTIVOS))],
             'mascota' => ['required_without:id_mascota', 'nullable', 'string', 'max:255'],
@@ -312,7 +316,8 @@ class CitaController extends Controller
             'veterinario_asignado.required' => 'Elige un veterinario.',
             'hora.required' => 'Elige una hora.',
             'telefono.digits' => 'El teléfono debe tener 10 dígitos (solo números).',
-            '*.required_without' => 'Completa los datos del paciente.',
+            '*.required_without' => 'Completa los datos de la mascota.',
+            'dueno.required_without_all' => 'Busca al cliente o escribe el nombre del dueño nuevo.',
         ]);
 
         $error = $this->revisarDisponibilidad($data['veterinario_asignado'], $data['fecha'], $data['hora']);
@@ -322,29 +327,7 @@ class CitaController extends Controller
 
         // en insertGetId se indica la llave (id_mascota, id_servicio) porque PostgreSQL busca "id" por default
         $cita = DB::transaction(function () use ($data) {
-            if (! empty($data['id_mascota'])) {
-                $idMascota = (int) $data['id_mascota'];
-
-                // si ahora sí dio teléfono, se le guarda al dueño
-                if (! empty($data['telefono'])) {
-                    DB::table('dueno_mascota')->where('id_mascota', $idMascota)->update(['telefono' => $data['telefono']]);
-                }
-            } else {
-                $idMascota = DB::table('mascota_paciente')->insertGetId([
-                    'nombre' => $data['mascota'],
-                    'especie' => ucfirst($data['especie']),
-                    'raza' => $data['raza'],
-                ], 'id_mascota');
-
-                $nombreDueno = explode(' ', trim($data['dueno']), 2);
-                DB::table('dueno_mascota')->insert([
-                    'nombre' => $nombreDueno[0],
-                    'apellidos' => $nombreDueno[1] ?? '',
-                    'telefono' => $data['telefono'] ?? null,
-                    'id_mascota' => $idMascota,
-                ]);
-            }
-
+            $idMascota = $this->mascotaDeLaCita($data);
             $servicio = DB::table('servicio')->where('nombre_servicio', self::MOTIVOS[$data['motivo']])->first();
             $idServicio = $servicio
                 ? $servicio->id_servicio
@@ -373,6 +356,71 @@ class CitaController extends Controller
             ->route('citaex')
             ->with('cita_creada', 'Cita #'.$cita->id_cita.' registrada correctamente.')
             ->with('id_cita', $cita->id_cita);
+    }
+
+    /**
+     * Decide a qué mascota (y cliente) va la cita sin crear repetidos:
+     * - si eligieron una mascota que ya existe, esa;
+     * - si eligieron al cliente, su mascota con ese nombre y especie, o una nueva dentro de él;
+     * - si es cliente nuevo, se reutiliza el cliente con ese teléfono (o mismo nombre y misma mascota) si ya existía.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function mascotaDeLaCita(array $data): int
+    {
+        if (! empty($data['id_mascota'])) {
+            $idMascota = (int) $data['id_mascota'];
+            $idCliente = DB::table('mascota_paciente')->where('id_mascota', $idMascota)->value('id_cliente');
+            $this->guardarTelefonoSiFalta($idCliente ? (int) $idCliente : null, $data['telefono'] ?? null);
+
+            return $idMascota;
+        }
+
+        $especie = ucfirst($data['especie']);
+        $idCliente = ! empty($data['id_cliente'])
+            ? (int) $data['id_cliente']
+            : Cliente::encontrarOCrear($data['dueno'], $data['telefono'] ?? null, $data['mascota'], $especie);
+
+        $this->guardarTelefonoSiFalta($idCliente, $data['telefono'] ?? null);
+
+        $idMascota = Cliente::mascotaExistente($idCliente, $data['mascota'], $especie);
+        if ($idMascota) {
+            return $idMascota;
+        }
+
+        $idMascota = DB::table('mascota_paciente')->insertGetId([
+            'nombre' => trim($data['mascota']),
+            'especie' => $especie,
+            'raza' => $data['raza'],
+            'id_cliente' => $idCliente,
+        ], 'id_mascota');
+
+        // la tabla original dueno_mascota se sigue llenando para que la API de dueños siga funcionando
+        $cliente = DB::table('cliente')->where('id_cliente', $idCliente)->first();
+        DB::table('dueno_mascota')->insert([
+            'nombre' => $cliente->nombre,
+            'apellidos' => $cliente->apellidos,
+            'telefono' => $cliente->telefono,
+            'id_mascota' => $idMascota,
+        ]);
+
+        return $idMascota;
+    }
+
+    /**
+     * Si el cliente no tenía teléfono y ahora lo dieron (y nadie más lo usa), se le guarda.
+     */
+    private function guardarTelefonoSiFalta(?int $idCliente, ?string $telefono): void
+    {
+        $telefono = Cliente::limpiarTelefono($telefono);
+        if (! $idCliente || ! $telefono || DB::table('cliente')->where('telefono', $telefono)->exists()) {
+            return;
+        }
+
+        DB::table('cliente')->where('id_cliente', $idCliente)->whereNull('telefono')->update(['telefono' => $telefono]);
+        DB::table('dueno_mascota')
+            ->whereIn('id_mascota', DB::table('mascota_paciente')->where('id_cliente', $idCliente)->select('id_mascota'))
+            ->update(['telefono' => $telefono]);
     }
 
     /**

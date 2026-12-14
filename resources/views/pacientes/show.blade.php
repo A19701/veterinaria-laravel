@@ -44,6 +44,9 @@
             <span><i class="fa-solid fa-weight-scale"></i> {{ $mascota->peso ? rtrim(rtrim(number_format($mascota->peso, 2), '0'), '.').' kg' : 'Peso sin registrar' }}</span>
           </div>
           <div class="ficha-dueno">
+            @if ($dueno)
+              <a href="{{ route('pacientes', ['buscar' => \App\Models\Cliente::folio($dueno->id_cliente)]) }}" class="cliente-id-chico" title="Ver todas las mascotas de este cliente">{{ \App\Models\Cliente::folio($dueno->id_cliente) }}</a>
+            @endif
             <i class="fa-regular fa-user"></i>
             <span>
               {{ $dueno ? trim($dueno->nombre.' '.$dueno->apellidos) : 'Sin dueño registrado' }}
@@ -58,6 +61,19 @@
           <button type="button" class="btn btn-secundario" data-abrir="editar-paciente"><i class="fa-regular fa-pen-to-square"></i> Editar datos</button>
         </div>
       </section>
+
+      @if ($otrasMascotas->isNotEmpty())
+        <!-- Otras mascotas del mismo cliente -->
+        <section class="otras-mascotas">
+          <span>Otras mascotas de {{ $dueno->nombre }}:</span>
+          @foreach ($otrasMascotas as $otra)
+            <a href="{{ route('pacientes.show', $otra->id_mascota) }}" class="otra-mascota">
+              <i class="fa-solid {{ strtolower($otra->especie) === 'gato' ? 'fa-cat' : (strtolower($otra->especie) === 'perro' ? 'fa-dog' : 'fa-paw') }}"></i>
+              {{ $otra->nombre }}
+            </a>
+          @endforeach
+        </section>
+      @endif
 
       <!-- Resumen rápido -->
       <section class="expediente-resumen">
